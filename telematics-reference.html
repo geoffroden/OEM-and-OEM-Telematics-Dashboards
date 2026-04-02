@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HD Truck Telematics Reference</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-connector {
+            0%, 100% { opacity: 1; r: 12px; }
+            50% { opacity: 0.5; r: 18px; }
+        }
+
+        .connector-pulse {
+            animation: pulse-connector 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .expandable-row { cursor: pointer; user-select: none; }
+        .expandable-row:hover { background-color: #f8fafc; }
+        .expandable-content { display: none; }
+        .expandable-content.show { display: table-row; }
+
+        .region-badge {
+            display: inline-block; padding: 4px 8px; border-radius: 4px;
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+        }
+        .region-NA { background-color: #dbeafe; color: #1e40af; }
+        .region-EU { background-color: #dcfce7; color: #166534; }
+        .region-China { background-color: #fee2e2; color: #991b1b; }
+        .region-APAC { background-color: #e9d5ff; color: #6b21a8; }
+
+        .connector-badge {
+            display: inline-block; padding: 6px 12px; border-radius: 6px;
+            font-size: 12px; font-weight: 600;
+        }
+        .connector-deutsch { background-color: #3b82f6; color: white; }
+        .connector-obd { background-color: #22c55e; color: white; }
+        .connector-fms { background-color: #2563eb; color: white; }
+        .connector-proprietary { background-color: #6d28d9; color: white; }
+
+        .make-card {
+            border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;
+            background: white; transition: box-shadow 0.2s;
+        }
+        .make-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+
+        .dashboard-diagram {
+            width: 100%; max-width: 420px; height: auto; margin: 16px 0;
+            border: 1px solid #e2e8f0; border-radius: 8px; background: #1e2a3a;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .connector-pinout {
+            width: 100%; max-width: 150px; height: auto; margin: 12px 0;
+        }
+
+        .sticky-nav {
+            position: sticky; top: 0; z-index: 40; background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-button {
+            padding: 12px 20px; border: none; background: transparent; cursor: pointer;
+            font-weight: 600; color: #64748b; transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-button.active { color: #0f172a; border-bottom-color: #1d4ed8; }
+        .tab-button:hover { color: #1e293b; }
+
+        .search-input {
+            width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0;
+            border-radius: 6px; font-size: 14px;
+        }
+        .search-input:focus {
+            outline: none; border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .filter-button {
+            padding: 8px 16px; border: 1px solid #e2e8f0; border-radius: 6px;
+            background: white; cursor: pointer; font-size: 13px; transition: all 0.2s;
+        }
+        .filter-button.active { background: #1d4ed8; color: white; border-color: #1d4ed8; }
+        .filter-button:hover { border-color: #1d4ed8; }
+
+        .no-results { padding: 40px 20px; text-align: center; color: #64748b; }
+
+        .pin-diagram-label { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #1e293b; }
+        .pin-diagram-function { font-size: 10px; text-anchor: middle; fill: #64748b; }
+
+        .warning-banner {
+            background: #dbeafe; border-left: 4px solid #1d4ed8; padding: 12px 16px;
+            margin-bottom: 20px; border-radius: 4px;
+        }
+        .warning-banner p { color: #1e3a8a; font-size: 13px; margin: 0; }
+    </style>
+</head>
+<body class="bg-white">
+    <!-- Header -->
+    <header style="background: linear-gradient(135deg, #0f1e3a 0%, #1a3560 60%, #1d4ed8 100%);" class="text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto flex items-center gap-6">
+            <!-- Samsara Owl Logo -->
+            <svg viewBox="0 0 100 130" style="width:64px;height:auto;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+                <!-- Oval body -->
+                <rect x="5" y="5" width="90" height="120" rx="45" ry="50" fill="#1a3560"/>
+                <!-- Owl face outer ring -->
+                <ellipse cx="50" cy="50" rx="32" ry="34" fill="none" stroke="white" stroke-width="2.5"/>
+                <!-- Left eyebrow arc -->
+                <path d="M 30 46 Q 38 30 50 38" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                <!-- Right eyebrow arc -->
+                <path d="M 70 46 Q 62 30 50 38" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                <!-- Beak V shape -->
+                <path d="M 40 46 L 50 62 L 60 46" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Feather dots - row 1 -->
+                <rect x="27" y="83" width="7" height="10" rx="2" fill="white" opacity="0.9"/>
+                <rect x="46" y="83" width="7" height="10" rx="2" fill="white" opacity="0.9"/>
+                <rect x="65" y="83" width="7" height="10" rx="2" fill="white" opacity="0.9"/>
+                <!-- Feather dots - row 2 -->
+                <rect x="19" y="97" width="7" height="10" rx="2" fill="white" opacity="0.85"/>
+                <rect x="33" y="97" width="7" height="10" rx="2" fill="white" opacity="0.85"/>
+                <rect x="47" y="97" width="7" height="10" rx="2" fill="white" opacity="0.85"/>
+                <rect x="62" y="97" width="7" height="10" rx="2" fill="white" opacity="0.85"/>
+                <rect x="76" y="97" width="7" height="10" rx="2" fill="white" opacity="0.85"/>
+                <!-- Feather dots - row 3 -->
+                <rect x="27" y="111" width="7" height="8" rx="2" fill="white" opacity="0.7"/>
+                <rect x="46" y="111" width="7" height="8" rx="2" fill="white" opacity="0.7"/>
+                <rect x="65" y="111" width="7" height="8" rx="2" fill="white" opacity="0.7"/>
+            </svg>
+            <div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#93c5fd;text-transform:uppercase;margin-bottom:4px;">Samsara</div>
+                <h1 class="text-4xl font-bold mb-1">HD Truck Telematics Reference</h1>
+                <p style="color:#bfdbfe;" class="text-lg">Complete connector location and pin-out guide for 25 truck makes</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Warning Banner -->
+    <div class="max-w-7xl mx-auto px-4 pt-6">
+        <div class="warning-banner">
+            <p><strong>Important:</strong> Always verify connector locations and pin assignments against official OEM wiring diagrams and service manuals before installation. This reference is for informational purposes only.</p>
+        </div>
+    </div>
+
+    <!-- Sticky Navigation -->
+    <div class="sticky-nav">
+        <div class="max-w-7xl mx-auto px-4 flex border-b border-slate-200">
+            <button class="tab-button active" onclick="switchTab('make-reference')">Make Reference</button>
+            <button class="tab-button" onclick="switchTab('connector-pinouts')">Connector Pin-Outs</button>
+            <button class="tab-button" onclick="switchTab('installation-guide')">Installation Guide</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- TAB 1: MAKE REFERENCE -->
+        <div id="make-reference" class="tab-content active">
+            <h2 class="text-2xl font-bold mb-4">Truck Make Reference</h2>
+            <input type="text" class="search-input mb-4" id="search-input" placeholder="Search by make, region, or connector type...">
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button class="filter-button active" onclick="filterByRegion('all')">All Regions</button>
+                <button class="filter-button" onclick="filterByRegion('North America')">North America</button>
+                <button class="filter-button" onclick="filterByRegion('Europe')">Europe</button>
+                <button class="filter-button" onclick="filterByRegion('China')">China</button>
+                <button class="filter-button" onclick="filterByRegion('Asia-Pacific')">Asia-Pacific</button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200">
+                            <th class="text-left py-3 px-4 font-semibold">Make</th>
+                            <th class="text-left py-3 px-4 font-semibold">Region</th>
+                            <th class="text-left py-3 px-4 font-semibold">Primary Connector</th>
+                            <th class="text-left py-3 px-4 font-semibold">Access Level</th>
+                            <th class="text-left py-3 px-4 font-semibold">EV</th>
+                            <th class="text-center py-3 px-4 font-semibold">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="make-table"></tbody>
+                </table>
+            </div>
+            <div id="no-results-message" class="no-results" style="display: none;">No trucks found matching your search criteria.</div>
+        </div>
+
+        <!-- TAB 2: CONNECTOR PIN-OUTS -->
+        <div id="connector-pinouts" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">Connector Pin-Outs & Specifications</h2>
+            <div class="flex border-b border-slate-200 mb-6">
+                <button class="tab-button active" onclick="switchSubTab('deutsch-9pin')">9-pin Deutsch HD37</button>
+                <button class="tab-button" onclick="switchSubTab('obd-16pin')">16-pin OBD-II</button>
+                <button class="tab-button" onclick="switchSubTab('fms-6pin')">FMS Gateway 6-pin</button>
+                <button class="tab-button" onclick="switchSubTab('pgn-reference')">J1939 PGN Reference</button>
+            </div>
+
+            <!-- 9-pin Deutsch -->
+            <div id="deutsch-9pin" class="tab-content active">
+                <div class="bg-white p-8 rounded-lg border border-slate-200">
+                    <h3 class="text-xl font-bold mb-4">9-pin Deutsch HD37 Connector</h3>
+                    <p class="text-slate-600 mb-6">Standard J1939 connector used by North American truck manufacturers. Circular design with metal pins.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <!-- Redesigned 9-pin Deutsch: larger canvas, clear callout lines, no label overlap -->
+                            <svg viewBox="0 0 320 300" style="width:100%;max-width:340px;" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Dark background panel -->
+                                <rect x="0" y="0" width="320" height="300" rx="10" fill="#0f1e3a"/>
+                                <!-- Title -->
+                                <text x="160" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="monospace" letter-spacing="2">DEUTSCH HD37 — 9 PIN</text>
+                                <!-- Connector body circle -->
+                                <circle cx="130" cy="148" r="78" fill="#1a3560" stroke="#3b82f6" stroke-width="2.5"/>
+                                <!-- Outer key notch -->
+                                <rect x="119" y="68" width="22" height="10" rx="3" fill="#2563eb"/>
+                                <text x="130" y="74" text-anchor="middle" font-size="7" fill="white" font-weight="bold">KEY</text>
+                                <!-- Center label -->
+                                <text x="130" y="145" text-anchor="middle" font-size="10" font-weight="700" fill="#60a5fa" font-family="monospace">J1939</text>
+                                <text x="130" y="158" text-anchor="middle" font-size="8" fill="#475569" font-family="monospace">250 kbps</text>
+
+                                <!-- Pin positions on circle (r=52 from center 130,148) -->
+                                <!-- A: top-left  angle=210° → cx=130+52*cos(210)=130-45=85, cy=148+52*sin(210)=148-26=122 -->
+                                <!-- Actual layout: 3 top, 3 mid, 3 bottom -->
+                                <!-- Top row: A(left) B(center) C(right) -->
+                                <!-- Mid row: D(left) [center] E(right) -->
+                                <!-- Bottom: F G H I J -->
+
+                                <!-- Pin A: upper-left -->
+                                <circle cx="90" cy="110" r="9" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="90" y="114" text-anchor="middle" font-size="9" font-weight="800" fill="white">A</text>
+                                <!-- Pin B: top-center -->
+                                <circle cx="130" cy="95" r="9" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="130" y="99" text-anchor="middle" font-size="9" font-weight="800" fill="white">B</text>
+                                <!-- Pin C: upper-right -->
+                                <circle cx="170" cy="110" r="9" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="170" y="114" text-anchor="middle" font-size="9" font-weight="800" fill="white">C</text>
+                                <!-- Pin D: mid-left -->
+                                <circle cx="80" cy="148" r="9" fill="#7c3aed" stroke="#a78bfa" stroke-width="1.5"/>
+                                <text x="80" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="white">D</text>
+                                <!-- Pin E: mid-right -->
+                                <circle cx="180" cy="148" r="9" fill="#7c3aed" stroke="#a78bfa" stroke-width="1.5"/>
+                                <text x="180" y="152" text-anchor="middle" font-size="9" font-weight="800" fill="white">E</text>
+                                <!-- Pin F: lower-left -->
+                                <circle cx="90" cy="187" r="9" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+                                <text x="90" y="191" text-anchor="middle" font-size="9" font-weight="800" fill="white">F</text>
+                                <!-- Pin G: lower-center-left -->
+                                <circle cx="115" cy="200" r="9" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="115" y="204" text-anchor="middle" font-size="9" font-weight="800" fill="white">G</text>
+                                <!-- Pin H: bottom-center -->
+                                <circle cx="130" cy="205" r="9" fill="#b45309" stroke="#fcd34d" stroke-width="1.5"/>
+                                <text x="130" y="209" text-anchor="middle" font-size="9" font-weight="800" fill="white">H</text>
+                                <!-- Pin I: lower-center-right -->
+                                <circle cx="145" cy="200" r="9" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="145" y="204" text-anchor="middle" font-size="9" font-weight="800" fill="white">I</text>
+                                <!-- Pin J: lower-right -->
+                                <circle cx="170" cy="187" r="9" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+                                <text x="170" y="191" text-anchor="middle" font-size="9" font-weight="800" fill="white">J</text>
+
+                                <!-- Callout lines + labels on right side -->
+                                <!-- A → CAN-H -->
+                                <line x1="90" y1="101" x2="90" y2="84" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <line x1="90" y1="84" x2="220" y2="84" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="88" font-size="9" font-weight="700" fill="#93c5fd" font-family="monospace">A · CAN-H</text>
+
+                                <!-- B → GND -->
+                                <line x1="130" y1="86" x2="130" y2="72" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <line x1="130" y1="72" x2="220" y2="72" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="76" font-size="9" font-weight="700" fill="#93c5fd" font-family="monospace">B · GND</text>
+
+                                <!-- C → CAN-L -->
+                                <line x1="170" y1="101" x2="220" y2="101" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="105" font-size="9" font-weight="700" fill="#93c5fd" font-family="monospace">C · CAN-L</text>
+
+                                <!-- D → Shield (left callout) -->
+                                <line x1="71" y1="148" x2="40" y2="148" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <line x1="40" y1="148" x2="40" y2="120" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="2" y="116" font-size="8.5" font-weight="700" fill="#c4b5fd" font-family="monospace">D·Shield</text>
+
+                                <!-- E → Shield (right callout) -->
+                                <line x1="189" y1="148" x2="220" y2="148" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="152" font-size="9" font-weight="700" fill="#c4b5fd" font-family="monospace">E · Shield</text>
+
+                                <!-- F → +12V -->
+                                <line x1="81" y1="194" x2="220" y2="222" stroke="#fca5a5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="226" font-size="9" font-weight="700" fill="#fca5a5" font-family="monospace">F · +12V</text>
+
+                                <!-- G → GND -->
+                                <line x1="115" y1="209" x2="220" y2="238" stroke="#86efac" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="242" font-size="9" font-weight="700" fill="#86efac" font-family="monospace">G · GND</text>
+
+                                <!-- H → AUX -->
+                                <line x1="130" y1="214" x2="220" y2="253" stroke="#fcd34d" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="257" font-size="9" font-weight="700" fill="#fcd34d" font-family="monospace">H · AUX</text>
+
+                                <!-- I → GND -->
+                                <line x1="145" y1="209" x2="145" y2="268" stroke="#86efac" stroke-width="1" stroke-dasharray="3,2"/>
+                                <line x1="145" y1="268" x2="220" y2="268" stroke="#86efac" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="272" font-size="9" font-weight="700" fill="#86efac" font-family="monospace">I · GND</text>
+
+                                <!-- J → +12V -->
+                                <line x1="170" y1="196" x2="170" y2="283" stroke="#fca5a5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <line x1="170" y1="283" x2="220" y2="283" stroke="#fca5a5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="224" y="287" font-size="9" font-weight="700" fill="#fca5a5" font-family="monospace">J · +12V</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <table class="w-full text-sm border border-slate-200">
+                                <thead class="bg-slate-100">
+                                    <tr><th class="text-left py-2 px-3 border-b">Pin</th><th class="text-left py-2 px-3 border-b">Function</th><th class="text-left py-2 px-3 border-b">Wire Color</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>A</strong></td><td>CAN-H</td><td>White</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>B</strong></td><td>GND</td><td>Black</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>C</strong></td><td>CAN-L</td><td>Red</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>D</strong></td><td>Shield</td><td>Shield</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>E</strong></td><td>Shield</td><td>Shield</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>F</strong></td><td>+12V (opt)</td><td>Yellow/Red</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>G</strong></td><td>GND</td><td>Black</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>H</strong></td><td>AUX</td><td>Brown</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>I</strong></td><td>GND</td><td>Black</td></tr>
+                                    <tr><td class="py-2 px-3"><strong>J</strong></td><td>+12V (opt)</td><td>Yellow/Red</td></tr>
+                                </tbody>
+                            </table>
+                            <div class="mt-4 p-4 bg-blue-50 rounded">
+                                <p class="text-sm text-slate-700"><strong>Baud Rate:</strong> 250 kbps</p>
+                                <p class="text-sm text-slate-700"><strong>Protocol:</strong> J1939 (CAN 2.0B)</p>
+                                <p class="text-sm text-slate-700"><strong>Termination:</strong> 120Ω at each end</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 16-pin OBD-II -->
+            <div id="obd-16pin" class="tab-content">
+                <div class="bg-white p-8 rounded-lg border border-slate-200">
+                    <h3 class="text-xl font-bold mb-4">16-pin OBD-II Connector</h3>
+                    <p class="text-slate-600 mb-6">Standard diagnostic port used in medium-duty and some Class 8 trucks. Trapezoidal female housing.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <!-- Redesigned OBD-II 16-pin: clear trapezoid housing, labeled pins, callout lines -->
+                            <svg viewBox="0 0 340 300" style="width:100%;max-width:360px;" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="340" height="300" rx="10" fill="#0f1e3a"/>
+                                <text x="170" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="monospace" letter-spacing="2">OBD-II — 16 PIN</text>
+
+                                <!-- Trapezoidal housing -->
+                                <path d="M 30 40 L 200 40 L 210 170 L 20 170 Z" fill="#1a3560" stroke="#3b82f6" stroke-width="2.5"/>
+                                <!-- Key notch at top -->
+                                <rect x="105" y="36" width="20" height="8" rx="2" fill="#2563eb"/>
+                                <text x="115" y="42" text-anchor="middle" font-size="6" fill="white" font-weight="bold">KEY</text>
+
+                                <!-- Row 1: pins 1–8 (top row) -->
+                                <!-- Pin 1 -->
+                                <circle cx="42" cy="65" r="8" fill="#334155" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="42" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="#93c5fd">1</text>
+                                <!-- Pin 2 -->
+                                <circle cx="63" cy="65" r="8" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+                                <text x="63" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="white">2</text>
+                                <!-- Pin 3 -->
+                                <circle cx="84" cy="65" r="8" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="84" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="white">3</text>
+                                <!-- Pin 4 -->
+                                <circle cx="105" cy="65" r="8" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="105" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="white">4</text>
+                                <!-- Pin 5 -->
+                                <circle cx="126" cy="65" r="8" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="126" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="white">5</text>
+                                <!-- Pin 6 CAN-H highlighted -->
+                                <circle cx="147" cy="65" r="8" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+                                <text x="147" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="white">6</text>
+                                <!-- Pin 7 -->
+                                <circle cx="168" cy="65" r="8" fill="#334155" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="168" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="#93c5fd">7</text>
+                                <!-- Pin 8 -->
+                                <circle cx="186" cy="65" r="8" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+                                <text x="186" y="69" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748b">8</text>
+
+                                <!-- Row 2: pins 9–16 -->
+                                <!-- Pin 9 -->
+                                <circle cx="44" cy="115" r="8" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+                                <text x="44" y="119" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748b">9</text>
+                                <!-- Pin 10 -->
+                                <circle cx="65" cy="115" r="8" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+                                <text x="65" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="white">10</text>
+                                <!-- Pin 11 -->
+                                <circle cx="87" cy="115" r="8" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="87" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="white">11</text>
+                                <!-- Pin 12 -->
+                                <circle cx="109" cy="115" r="8" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="109" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="white">12</text>
+                                <!-- Pin 13 -->
+                                <circle cx="131" cy="115" r="8" fill="#334155" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="131" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="#93c5fd">13</text>
+                                <!-- Pin 14 CAN-L highlighted -->
+                                <circle cx="153" cy="115" r="8" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+                                <text x="153" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="white">14</text>
+                                <!-- Pin 15 -->
+                                <circle cx="172" cy="115" r="8" fill="#334155" stroke="#60a5fa" stroke-width="1.5"/>
+                                <text x="172" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="#93c5fd">15</text>
+                                <!-- Pin 16 +12V -->
+                                <circle cx="190" cy="115" r="8" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                                <text x="190" y="119" text-anchor="middle" font-size="7" font-weight="800" fill="white">16</text>
+
+                                <!-- Callout lines — right side labels -->
+                                <line x1="196" y1="65" x2="220" y2="55" stroke="#475569" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="222" y="59" font-size="8.5" font-weight="700" fill="#94a3b8" font-family="monospace">1 K-Line</text>
+
+                                <line x1="63" y1="57" x2="63" y2="35" stroke="#fca5a5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <line x1="63" y1="35" x2="220" y2="35" stroke="#fca5a5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="222" y="39" font-size="8.5" font-weight="700" fill="#fca5a5" font-family="monospace">2 J1850+</text>
+
+                                <line x1="194" y1="115" x2="220" y2="100" stroke="#475569" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="222" y="104" font-size="8.5" font-weight="700" fill="#94a3b8" font-family="monospace">9 Reserved</text>
+
+                                <line x1="194" y1="118" x2="220" y2="120" stroke="#fca5a5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="222" y="124" font-size="8.5" font-weight="700" fill="#fca5a5" font-family="monospace">10 J1850-</text>
+
+                                <!-- CAN-H pin 6 callout -->
+                                <line x1="155" y1="57" x2="220" y2="70" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="222" y="74" font-size="8.5" font-weight="800" fill="#60a5fa" font-family="monospace">6 CAN-H ★</text>
+
+                                <!-- CAN-L pin 14 callout -->
+                                <line x1="161" y1="115" x2="220" y2="140" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="222" y="144" font-size="8.5" font-weight="800" fill="#60a5fa" font-family="monospace">14 CAN-L ★</text>
+
+                                <!-- GND pins 4/5 callout -->
+                                <line x1="115" y1="57" x2="220" y2="160" stroke="#86efac" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="222" y="164" font-size="8.5" font-weight="700" fill="#86efac" font-family="monospace">4/5 GND</text>
+
+                                <!-- +12V pin 16 callout -->
+                                <line x1="190" y1="123" x2="220" y2="180" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="222" y="184" font-size="8.5" font-weight="800" fill="#fca5a5" font-family="monospace">16 +12V ★</text>
+
+                                <!-- Connector facing note -->
+                                <text x="115" y="155" text-anchor="middle" font-size="8" fill="#475569" font-family="monospace">FEMALE / VEHICLE SIDE</text>
+
+                                <!-- Legend at bottom -->
+                                <rect x="20" y="200" width="290" height="85" rx="6" fill="#131e30" stroke="#1e3a5f" stroke-width="1"/>
+                                <text x="30" y="218" font-size="9" font-weight="700" fill="#60a5fa" font-family="monospace">KEY PINS</text>
+                                <circle cx="30" cy="232" r="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/>
+                                <text x="40" y="236" font-size="8" fill="#bfdbfe" font-family="monospace">Pin 6 = CAN-H (J1939 High)</text>
+                                <circle cx="30" cy="248" r="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/>
+                                <text x="40" y="252" font-size="8" fill="#bfdbfe" font-family="monospace">Pin 14 = CAN-L (J1939 Low)</text>
+                                <circle cx="30" cy="264" r="5" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+                                <text x="40" y="268" font-size="8" fill="#bfdbfe" font-family="monospace">Pin 16 = +12V Power</text>
+                                <circle cx="30" cy="280" r="5" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                                <text x="40" y="284" font-size="8" fill="#bfdbfe" font-family="monospace">Pins 4/5 = Chassis & Signal GND</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <table class="w-full text-xs border border-slate-200">
+                                <thead class="bg-slate-100">
+                                    <tr><th class="text-left py-2 px-3 border-b">Pin</th><th class="text-left py-2 px-3 border-b">Function</th><th class="text-left py-2 px-3 border-b">Pin</th><th class="text-left py-2 px-3 border-b">Function</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>1</strong></td><td>K-Line</td><td class="py-1 px-3"><strong>9</strong></td><td>Reserved</td></tr>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>2</strong></td><td>J1850+ Bus</td><td class="py-1 px-3"><strong>10</strong></td><td>J1850- Bus</td></tr>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>3</strong></td><td>GND</td><td class="py-1 px-3"><strong>11</strong></td><td>GND</td></tr>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>4</strong></td><td>Chassis GND</td><td class="py-1 px-3"><strong>12</strong></td><td>GND (HV)</td></tr>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>5</strong></td><td>Signal GND</td><td class="py-1 px-3"><strong>13</strong></td><td>K-Line 2</td></tr>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>6</strong></td><td>CAN-H</td><td class="py-1 px-3"><strong>14</strong></td><td>CAN-L</td></tr>
+                                    <tr class="border-b"><td class="py-1 px-3"><strong>7</strong></td><td>L-Line</td><td class="py-1 px-3"><strong>15</strong></td><td>L-Line 2</td></tr>
+                                    <tr><td class="py-1 px-3"><strong>8</strong></td><td>Reserved</td><td class="py-1 px-3"><strong>16</strong></td><td>+12V Power</td></tr>
+                                </tbody>
+                            </table>
+                            <div class="mt-4 p-4 bg-green-50 rounded">
+                                <p class="text-sm text-slate-700"><strong>Baud Rate:</strong> 250/500 kbps</p>
+                                <p class="text-sm text-slate-700"><strong>Protocols:</strong> J1939, J1979, ISO 14230</p>
+                                <p class="text-sm text-slate-700"><strong>Key Pins:</strong> 6 (CAN-H), 14 (CAN-L), 4/5 (GND), 16 (+12V)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FMS 6-pin -->
+            <div id="fms-6pin" class="tab-content">
+                <div class="bg-white p-8 rounded-lg border border-slate-200">
+                    <h3 class="text-xl font-bold mb-4">FMS Gateway 6-pin Connector</h3>
+                    <p class="text-slate-600 mb-6">European standard for Fleet Management Systems. Provides standardized telematics data across multiple OEMs.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <!-- Redesigned FMS 6-pin: rectangular housing, clear callouts, dark themed -->
+                            <svg viewBox="0 0 300 240" style="width:100%;max-width:320px;" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="300" height="240" rx="10" fill="#0f1e3a"/>
+                                <text x="150" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="monospace" letter-spacing="2">FMS GATEWAY — 6 PIN</text>
+
+                                <!-- Connector housing (rectangular with rounded corners) -->
+                                <rect x="40" y="38" width="130" height="130" rx="10" fill="#1a3560" stroke="#3b82f6" stroke-width="2.5"/>
+                                <!-- Housing label -->
+                                <text x="105" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#475569" font-family="monospace">FMS</text>
+                                <text x="105" y="148" text-anchor="middle" font-size="8" fill="#334155" font-family="monospace">ISO 11992</text>
+
+                                <!-- Top row: Pins 1, 2, 3 -->
+                                <circle cx="66" cy="72" r="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+                                <text x="66" y="76" text-anchor="middle" font-size="10" font-weight="800" fill="white">1</text>
+
+                                <circle cx="105" cy="66" r="12" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+                                <text x="105" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="white">2</text>
+
+                                <circle cx="144" cy="72" r="12" fill="#15803d" stroke="#86efac" stroke-width="2"/>
+                                <text x="144" y="76" text-anchor="middle" font-size="10" font-weight="800" fill="white">3</text>
+
+                                <!-- Bottom row: Pins 4, 5, 6 -->
+                                <circle cx="66" cy="130" r="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+                                <text x="66" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="white">4</text>
+
+                                <circle cx="105" cy="136" r="12" fill="#64748b" stroke="#94a3b8" stroke-width="2"/>
+                                <text x="105" y="140" text-anchor="middle" font-size="10" font-weight="800" fill="white">5</text>
+
+                                <circle cx="144" cy="130" r="12" fill="#64748b" stroke="#94a3b8" stroke-width="2"/>
+                                <text x="144" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="white">6</text>
+
+                                <!-- Callout lines — right side -->
+                                <!-- Pin 1 → CAN-H -->
+                                <line x1="156" y1="72" x2="185" y2="60" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="188" y="64" font-size="9" font-weight="800" fill="#60a5fa" font-family="monospace">1 · CAN-H ★</text>
+
+                                <!-- Pin 2 → +12V -->
+                                <line x1="117" y1="60" x2="185" y2="80" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="188" y="84" font-size="9" font-weight="700" fill="#fca5a5" font-family="monospace">2 · +12V</text>
+
+                                <!-- Pin 3 → GND -->
+                                <line x1="156" y1="72" x2="185" y2="100" stroke="#86efac" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="188" y="104" font-size="9" font-weight="700" fill="#86efac" font-family="monospace">3 · GND</text>
+
+                                <!-- Pin 4 → CAN-L -->
+                                <line x1="156" y1="130" x2="185" y2="120" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4,2"/>
+                                <text x="188" y="124" font-size="9" font-weight="800" fill="#60a5fa" font-family="monospace">4 · CAN-L ★</text>
+
+                                <!-- Pin 5 → Shield/GND -->
+                                <line x1="117" y1="148" x2="185" y2="148" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="188" y="152" font-size="9" font-weight="700" fill="#94a3b8" font-family="monospace">5 · Shield</text>
+
+                                <!-- Pin 6 → Shield/GND -->
+                                <line x1="156" y1="130" x2="185" y2="168" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+                                <text x="188" y="172" font-size="9" font-weight="700" fill="#94a3b8" font-family="monospace">6 · Shield</text>
+
+                                <!-- Legend at bottom -->
+                                <rect x="20" y="185" width="260" height="45" rx="6" fill="#131e30" stroke="#1e3a5f" stroke-width="1"/>
+                                <text x="30" y="200" font-size="8.5" font-weight="700" fill="#60a5fa" font-family="monospace">BAUD: 250 kbps  |  REFRESH: 20 ms  |  OEMs: MB, Scania, DAF, Volvo, MAN</text>
+                                <text x="30" y="218" font-size="8" fill="#7dd3fc" font-family="monospace">DATA: Speed · Fuel · Odometer · RPM · Eng Temp · Driver ID</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <table class="w-full text-sm border border-slate-200">
+                                <thead class="bg-slate-100">
+                                    <tr><th class="text-left py-2 px-3 border-b">Pin</th><th class="text-left py-2 px-3 border-b">Function</th><th class="text-left py-2 px-3 border-b">Signal</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>1</strong></td><td>CAN-H</td><td>Yellow</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>2</strong></td><td>+12V Supply</td><td>Red</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>3</strong></td><td>GND</td><td>Black</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>4</strong></td><td>CAN-L</td><td>Green</td></tr>
+                                    <tr class="border-b"><td class="py-2 px-3"><strong>5</strong></td><td>Shield/GND</td><td>Shield</td></tr>
+                                    <tr><td class="py-2 px-3"><strong>6</strong></td><td>Shield/GND</td><td>Shield</td></tr>
+                                </tbody>
+                            </table>
+                            <div class="mt-4 p-4 bg-blue-50 rounded">
+                                <p class="text-sm text-slate-700"><strong>Baud Rate:</strong> 250 kbps</p>
+                                <p class="text-sm text-slate-700"><strong>Standard Data:</strong> Vehicle Speed, Fuel Level, Odometer, RPM, Engine Temp, Driver ID</p>
+                                <p class="text-sm text-slate-700"><strong>Refresh Rate:</strong> 20 ms typical</p>
+                                <p class="text-sm text-slate-700"><strong>OEMs:</strong> Mercedes, Scania, DAF, Volvo, Renault, MAN</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PGN Reference -->
+            <div id="pgn-reference" class="tab-content">
+                <div class="bg-white p-8 rounded-lg border border-slate-200">
+                    <h3 class="text-xl font-bold mb-4">Common J1939 PGNs (Parameter Group Numbers)</h3>
+                    <p class="text-slate-600 mb-6">Essential PGNs for fleet telematics and diagnostics. All North American trucks support these core PGNs.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border border-slate-200">
+                            <thead class="bg-slate-100">
+                                <tr><th class="text-left py-2 px-3 border-b">PGN</th><th class="text-left py-2 px-3 border-b">Name</th><th class="text-left py-2 px-3 border-b">Description</th><th class="text-left py-2 px-3 border-b">Rate</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65265</strong></td><td>Vehicle Speed</td><td>Current vehicle speed in mph/kph</td><td>100 ms</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65248</strong></td><td>Odometer</td><td>Total distance traveled (kilometers)</td><td>1 sec</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>61444</strong></td><td>Engine Speed</td><td>Engine RPM</td><td>100 ms</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65266</strong></td><td>Fuel Rate</td><td>Engine fuel consumption rate (L/h)</td><td>100 ms</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65276</strong></td><td>Fuel Level</td><td>Fuel tank level percentage</td><td>500 ms</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65262</strong></td><td>Engine Temperature</td><td>Coolant temp, oil temp</td><td>100 ms</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65215</strong></td><td>Fault Codes</td><td>DTC and SPN fault information</td><td>On change</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65213</strong></td><td>Transmission Gear</td><td>Current gear, clutch status</td><td>100 ms</td></tr>
+                                <tr class="border-b"><td class="py-2 px-3"><strong>65254</strong></td><td>Engine Hours</td><td>Total engine running time</td><td>1 sec</td></tr>
+                                <tr><td class="py-2 px-3"><strong>65281</strong></td><td>Electronic Engine Control</td><td>Throttle position, injection timing</td><td>100 ms</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: INSTALLATION GUIDE -->
+        <div id="installation-guide" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">Installation Guide by Make</h2>
+            <p class="text-slate-600 mb-8">Detailed connector location diagrams and installation notes for each truck manufacturer.</p>
+            <div id="installation-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-8 px-4 mt-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h4 class="font-bold text-white mb-3">About This Reference</h4>
+                    <p class="text-sm">Complete telematics connector guide for heavy-duty trucks covering 25 global manufacturers with detailed pinout diagrams and installation specifications.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-3">Safety Notes</h4>
+                    <ul class="text-sm space-y-1">
+                        <li>Always consult OEM wiring diagrams</li>
+                        <li>Test connections before deployment</li>
+                        <li>Use proper shielding and termination</li>
+                        <li>EV trucks require high-voltage safety</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-3">Protocol Standards</h4>
+                    <ul class="text-sm space-y-1">
+                        <li>J1939 - Class 8 trucks (NA)</li>
+                        <li>FMS Gateway - European trucks</li>
+                        <li>OBD-II - Medium-duty trucks</li>
+                        <li>Proprietary - China/EV variants</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-700 pt-6 text-center text-xs">
+                <p>HD Truck Telematics Reference v1.0 | All connector specifications based on SAE J1939 and ISO 13400 standards | For informational use only</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const trucks = [
+            {make:"Freightliner", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch","6-pin Detroit Diesel diagnostic"], connectorLocation:"Driver's side dash, lower left knee panel", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:true, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM","PGN 65266 – Fuel Rate","PGN 65276 – Fuel Level","PGN 65262 – Engine Temp","PGN 65215 – Fault Codes"], installNotes:["eCascadia EV variant — use OBD port only, avoid HV systems","Detroit proprietary PGNs needed for full engine data beyond standard J1939","Ensure proper shielding on CAN lines to avoid EMI"], cabType:"na-conventional"},
+            {make:"Kenworth", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch"], connectorLocation:"Under dash driver's side", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:true, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM","PGN 65213 – Transmission Gear"], installNotes:["PACCAR MX engine exposes additional proprietary PGNs (SPN 190, 91, 92)","T680E EV variant requires EV-safe telematics protocol","Standard J1939 fully supported on all models"], cabType:"na-conventional"},
+            {make:"Peterbilt", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch"], connectorLocation:"Under dash driver's side", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:true, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM","PGN 65213 – Transmission Gear"], installNotes:["Identical PACCAR platform to Kenworth","579EV uses high-voltage Panasonic battery system","Never probe HV circuits directly"], cabType:"na-conventional"},
+            {make:"Mack", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch","16-pin Mack/Volvo diagnostic"], connectorLocation:"Under dash center console area", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:true, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM"], installNotes:["mDRIVE AMT has separate CAN segment","Some PGNs require 2-wire CAN tap","GuardDog telematics pre-installed on newer models","LR Electric: high-voltage safety protocol required"], cabType:"na-mack"},
+            {make:"Volvo (NA)", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch","16-pin Volvo proprietary diagnostic"], connectorLocation:"Driver's side dash near A-pillar", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:true, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM"], installNotes:["16-pin Volvo connector gives access to additional Volvo-specific data","VNL Electric: do not probe beyond OBD port","Volvo Connect gateway pre-installed may conflict with third-party devices"], cabType:"na-volvo"},
+            {make:"International", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch"], connectorLocation:"Under dash driver's side", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:false, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM"], installNotes:["Diamond Logic electrical system exposes additional body-builder PGNs","RH and MV models use same connector","Full J1939 on all current production models"], cabType:"na-conventional"},
+            {make:"Western Star", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch", allConnectors:["9-pin Deutsch"], connectorLocation:"Driver's side dash", accessLevel:"Full J1939", baudRate:"250 kbps", evSpecial:false, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer","PGN 61444 – Engine RPM"], installNotes:["Same Daimler/Detroit platform as Freightliner","Identical telematics procedure to Freightliner","Detroit engine proprietary support available"], cabType:"na-conventional"},
+            {make:"Tesla Semi", region:"North America", origin:"USA", primaryConnector:"Proprietary Tesla CAN", allConnectors:["Proprietary Tesla CAN"], connectorLocation:"No direct OBD port", accessLevel:"Proprietary API", baudRate:"N/A", evSpecial:true, keyPGNs:[], installNotes:["No third-party OBD/CAN access available","Use Tesla Fleet API for telematics data","Hardware telematics devices not supported"], cabType:"ev-special"},
+            {make:"Nikola", region:"North America", origin:"USA", primaryConnector:"9-pin Deutsch + Proprietary EV CAN", allConnectors:["9-pin Deutsch","Proprietary EV CAN"], connectorLocation:"Under dash", accessLevel:"Limited", baudRate:"250 kbps", evSpecial:true, keyPGNs:["Limited to chassis data"], installNotes:["Drivetrain data on proprietary CAN bus not exposed to J1939","Chassis/body functions accessible via 9-pin","Nikola Insight platform required for full data"], cabType:"ev-special"},
+            {make:"Ford F-650/F-750", region:"North America", origin:"USA", primaryConnector:"16-pin OBD-II", allConnectors:["16-pin OBD-II"], connectorLocation:"Under dash standard OBD-II port", accessLevel:"OBD-II CAN", baudRate:"500 kbps (CAN), 250 kbps (J1939)", evSpecial:false, keyPGNs:["PGN 65265 – Vehicle Speed","PGN 65248 – Odometer (limited)"], installNotes:["Pin 6/14 for standard CAN","Some models expose J1939 data via pins 1/9","Gas V10 models have limited data vs Cummins diesel"], cabType:"medium-duty"},
+            {make:"Isuzu", region:"North America", origin:"USA", primaryConnector:"16-pin OBD-II", allConnectors:["16-pin OBD-II"], connectorLocation:"Under dash standard OBD-II", accessLevel:"OBD-II CAN", baudRate:"500 kbps", evSpecial:false, keyPGNs:["PGN 65265 – Vehicle Speed","Standard OBD-II PIDs"], installNotes:["Toyota/Isuzu proprietary PIDs available alongside standard OBD-II","GM 6.6L Duramax variant adds GM-specific PIDs","Limited fault code depth vs Class 8"], cabType:"medium-duty"},
+            {make:"Hino", region:"North America", origin:"USA", primaryConnector:"16-pin OBD-II", allConnectors:["16-pin OBD-II"], connectorLocation:"Under dash standard OBD-II", accessLevel:"OBD-II CAN", baudRate:"500 kbps", evSpecial:false, keyPGNs:["Standard OBD-II + Toyota TCAN"], installNotes:["Toyota subsidiary — uses Toyota TCAN protocol alongside standard CAN","Hino Diagnostic Explorer (DX2) for full diagnostics","Standard J1939 subset available"], cabType:"medium-duty"},
+            {make:"Mercedes-Benz", region:"Europe", origin:"Germany", primaryConnector:"16-pin OBD-II + FMS Gateway (6-pin)", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash OBD + separate FMS port", accessLevel:"FMS Gateway", baudRate:"250 kbps (FMS), 500 kbps (OBD)", evSpecial:true, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer","Driver ID"], installNotes:["FMS interface provides standardized fleet data subset","Full diagnostics require Mercedes Xentry","eActros 600 — high-voltage safety required","FMS gateway outputs standardized data at 20ms refresh"], cabType:"eu-cabover"},
+            {make:"Scania", region:"Europe", origin:"Sweden", primaryConnector:"16-pin OBD-II + FMS Gateway (6-pin)", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer","Engine Hours"], installNotes:["Scania provides one of the best FMS implementations","Scania Communicator pre-installed on many models","SDP3 required for full diagnostics","FMS data refreshes at 20ms typical"], cabType:"eu-cabover"},
+            {make:"DAF", region:"Europe", origin:"Netherlands", primaryConnector:"16-pin OBD-II + FMS Gateway", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer"], installNotes:["PACCAR MX engine enables additional data","DAF DAVIE diagnostic tool for proprietary data","XG/XG+ 2021+ has improved FMS gateway"], cabType:"eu-cabover"},
+            {make:"MAN", region:"Europe", origin:"Germany", primaryConnector:"16-pin OBD-II + FMS Gateway", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer","Driver Behavior Data"], installNotes:["TRATON Group (VW) proprietary data requires MAN-cats software","FMS is standard","TGX 3rd gen (2021+) has enhanced gateway with driver behavior data"], cabType:"eu-cabover"},
+            {make:"Iveco", region:"Europe", origin:"Italy", primaryConnector:"16-pin OBD-II + FMS Gateway", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer"], installNotes:["CNG/LNG variants have fuel system on separate CAN segment","Iveco EASY diagnostic software for proprietary access","FMS implementation less mature than German OEMs"], cabType:"eu-cabover"},
+            {make:"Renault Trucks", region:"Europe", origin:"France", primaryConnector:"16-pin OBD-II + FMS Gateway", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer"], installNotes:["Shares Volvo D13 platform — similar FMS data set to Volvo","Renault Fleet Management gateway pre-installed on T models","OBD port and FMS port are separate connectors"], cabType:"eu-cabover"},
+            {make:"Sinotruk", region:"China", origin:"China", primaryConnector:"9-pin Deutsch + proprietary 3-pin", allConnectors:["9-pin Deutsch","Proprietary 3-pin"], connectorLocation:"Dash panel", accessLevel:"Limited", baudRate:"250 kbps", evSpecial:false, keyPGNs:["Non-standard J1939 PGNs"], installNotes:["J1939 implementation often non-standard — some PGNs use non-compliant SPNs","Telematics mandated by Chinese GB standards (GB/T 19056)","Recommend OEM-provided SDK","Limited Western telematics device support"], cabType:"china-hd"},
+            {make:"Dongfeng", region:"China", origin:"China", primaryConnector:"16-pin OBD-II + proprietary CAN", allConnectors:["16-pin OBD-II","Proprietary CAN"], connectorLocation:"Under dash", accessLevel:"Limited", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Partial J1939 subset"], installNotes:["Newer models (2020+) have improved J1939 compliance","ADAS CAN bus separate from powertrain","Dongfeng Telematics Service Platform (TSP) for full data access"], cabType:"china-hd"},
+            {make:"FAW", region:"China", origin:"China", primaryConnector:"16-pin OBD-II + proprietary", allConnectors:["16-pin OBD-II","Proprietary connector"], connectorLocation:"Under dash", accessLevel:"Limited", baudRate:"250 kbps", evSpecial:false, keyPGNs:["Partial J1939 subset"], installNotes:["Jiefang J7 has better J1939 compliance than older models","China mandatory GNSS telematics (GB/T 19056) pre-installed","Third-party access via OBD-II for basic data"], cabType:"china-hd"},
+            {make:"BYD", region:"China", origin:"China", primaryConnector:"Proprietary BYD EV CAN + OBD-II", allConnectors:["Proprietary BYD EV CAN","16-pin OBD-II"], connectorLocation:"Under dash OBD port", accessLevel:"Proprietary API", baudRate:"500 kbps", evSpecial:true, keyPGNs:["BYD proprietary battery/range data"], installNotes:["BYD Open Platform provides API for battery SOC, range, charging status","No standard J1939","OBD port gives limited data","BYD fleet management platform recommended"], cabType:"ev-special"},
+            {make:"Foton", region:"China", origin:"China", primaryConnector:"9-pin Deutsch + proprietary", allConnectors:["9-pin Deutsch","Proprietary connector"], connectorLocation:"Dash", accessLevel:"Limited", baudRate:"250 kbps", evSpecial:false, keyPGNs:["Partial J1939 subset"], installNotes:["Auman GTL has improved J1939 support vs older models","Similar limitations to Sinotruk","CATL battery telematics on EV variants separate"], cabType:"china-hd"},
+            {make:"FUSO", region:"Asia-Pacific", origin:"Japan", primaryConnector:"16-pin OBD-II + FMS Gateway", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:true, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer","Engine Hours"], installNotes:["Daimler platform (same as Mercedes-Benz trucks)","FMS implementation matches Mercedes standard","FUSO Fleetboard telematics pre-installed on Super Great 2020+","eCanter EV: high-voltage safety required"], cabType:"apac"},
+            {make:"UD Trucks", region:"Asia-Pacific", origin:"Japan", primaryConnector:"16-pin OBD-II + FMS Gateway", allConnectors:["16-pin OBD-II","FMS Gateway (6-pin)"], connectorLocation:"Under dash", accessLevel:"FMS Gateway", baudRate:"250/500 kbps", evSpecial:false, keyPGNs:["Vehicle Speed","RPM","Fuel Level","Odometer","Transmission Gear"], installNotes:["Volvo Group platform (same FMS as Volvo/Renault)","UD Trucks Telematics pre-installed on Quon 2018+","ESCOT AMT data accessible via FMS","Volvo-standard OBD diagnostic port"], cabType:"apac"}
+        ];
+
+        let filteredTrucks = [...trucks], currentRegionFilter = 'all';
+
+        const getConnectorBadgeClass=t=>(t.includes('Deutsch')?'connector-deutsch':t.includes('OBD-II')?'connector-obd':t.includes('FMS')?'connector-fms':'connector-proprietary');
+        const getRegionBadgeRegion=r=>`region-${r==='North America'?'NA':r==='Europe'?'EU':r==='China'?'China':'APAC'}`;
+
+        function switchTab(n){document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));document.getElementById(n).classList.add('active');document.querySelectorAll('.tab-button').forEach(e=>e.classList.remove('active'));event.target.classList.add('active');n==='installation-guide'&&renderInstallationGuide();n==='make-reference'&&renderMakeTable()}
+        function switchSubTab(n){document.querySelectorAll('#connector-pinouts .tab-content').forEach(e=>e.classList.remove('active'));document.getElementById(n).classList.add('active');document.querySelectorAll('#connector-pinouts .tab-button').forEach(e=>e.classList.remove('active'));event.target.classList.add('active')}
+        function filterByRegion(r){currentRegionFilter=r;document.querySelectorAll('.filter-button').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');applyFilters()}
+        function applyFilters(){const s=document.getElementById('search-input').value.toLowerCase();filteredTrucks=trucks.filter(t=>(currentRegionFilter==='all'||t.region===currentRegionFilter)&&(t.make.toLowerCase().includes(s)||t.region.toLowerCase().includes(s)||t.primaryConnector.toLowerCase().includes(s)));renderMakeTable()}
+        document.getElementById('search-input')?.addEventListener('input',applyFilters);
+
+        function renderMakeTable(){const t=document.getElementById('make-table'),n=document.getElementById('no-results-message');if(filteredTrucks.length===0){t.innerHTML='';n.style.display='block';return}n.style.display='none';t.innerHTML=filteredTrucks.map(o=>`<tr class="border-b expandable-row" onclick="toggleDetails(this)"><td class="py-3 px-4">${o.make}</td><td class="py-3 px-4"><span class="region-badge ${getRegionBadgeRegion(o.region)}">${o.region}</span></td><td class="py-3 px-4"><span class="connector-badge ${getConnectorBadgeClass(o.primaryConnector)}">${o.primaryConnector}</span></td><td class="py-3 px-4"><span class="text-xs font-semibold">${o.accessLevel}</span></td><td class="py-3 px-4 text-center">${o.evSpecial?'<span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-bold">Yes</span>':'<span class="text-slate-400">–</span>'}</td><td class="py-3 px-4 text-center"><button class="text-blue-600 hover:text-blue-800 text-sm font-semibold" onclick="event.stopPropagation();">▼</button></td></tr><tr class="expandable-content"><td colspan="6" class="py-4 px-4 bg-slate-50"><div class="grid grid-cols-2 gap-4"><div><h4 class="font-bold text-slate-900 mb-2">Key PGNs</h4><ul class="text-sm text-slate-700">${o.keyPGNs.map(p=>`<li>• ${p}</li>`).join('')}</ul></div><div><h4 class="font-bold text-slate-900 mb-2">Installation Notes</h4><ul class="text-sm text-slate-700">${o.installNotes.map(n=>`<li>• ${n}</li>`).join('')}</ul></div></div></td></tr>`).join('')}
+        function toggleDetails(r){r.nextElementSibling.classList.toggle('show')}
+
+        function renderDashboard(t,n){const c=400,h=260;let s=`<svg viewBox="0 0 ${c} ${h}" class="dashboard-diagram">`;return s+=(t==='na-conventional'?renderNAConventional(c,h,n):t==='na-mack'?renderNAMack(c,h,n):t==='na-volvo'?renderNAVolvo(c,h,n):t==='eu-cabover'?renderEUCabover(c,h,n):t==='medium-duty'?renderMediumDuty(c,h,n):t==='china-hd'?renderChinaHD(c,h,n):t==='ev-special'?renderEVSpecial(c,h,n):renderAPAC(c,h,n))+'</svg>'}
+
+        function renderNAConventional(w,h,m){
+          const connLoc = m==='Freightliner' ? {cx:42,cy:238,label:'Lower Left Knee Panel',lx:42,ly:255}
+            : m==='Volvo (NA)' ? {cx:22,cy:88,label:'A-Pillar Left',lx:50,ly:80}
+            : m==='Mack' ? {cx:200,cy:232,label:'Center Console',lx:200,ly:252}
+            : {cx:55,cy:228,label:'Under Dash Driver Side',lx:55,ly:248};
+          const mid = m.replace(/[^A-Za-z]/g,'');
+          return `<defs><linearGradient id="sky${mid}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.4"/></linearGradient><linearGradient id="dash${mid}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#374155"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#1e2a3a"/>
+          <rect x="0" y="0" width="28" height="${h}" fill="#2d3748"/>
+          <rect x="${w-28}" y="0" width="28" height="${h}" fill="#2d3748"/>
+          <rect x="0" y="60" width="28" height="80" rx="2" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <path d="M 28 0 L 62 0 L 72 58 L 28 70 Z" fill="#334155"/>
+          <path d="M ${w-28} 0 L ${w-62} 0 L ${w-72} 58 L ${w-28} 70 Z" fill="#334155"/>
+          <path d="M 62 0 L ${w-62} 0 L ${w-72} 58 L 72 58 Z" fill="url(#sky${mid})"/>
+          <path d="M 62 0 L ${w-62} 0 L ${w-72} 58 L 72 58 Z" fill="none" stroke="#1a202c" stroke-width="3"/>
+          <path d="M 28 70 Q 30 65 72 60 L ${w-72} 60 Q ${w-30} 65 ${w-28} 70 L ${w-28} 100 Q ${w-20} 110 ${w-10} 120 L 10 120 Q 20 110 28 100 Z" fill="url(#dash${mid})"/>
+          <rect x="28" y="100" width="${w-56}" height="115" fill="#1e2a3a"/>
+          <rect x="46" y="72" width="162" height="118" rx="10" fill="#141c2b" stroke="#4a5568" stroke-width="2"/>
+          <circle cx="90" cy="115" r="33" fill="#0a0f1a" stroke="#334155" stroke-width="2"/>
+          <path d="M 90 115 L 90 88" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" transform="rotate(30,90,115)"/>
+          <circle cx="90" cy="115" r="4" fill="#4a5568"/>
+          <line x1="90" y1="83" x2="90" y2="90" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="113" y1="89" x2="107" y2="95" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="120" y1="108" x2="113" y2="110" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="116" y1="130" x2="110" y2="126" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="67" y1="89" x2="73" y2="95" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="60" y1="108" x2="67" y2="110" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="64" y1="130" x2="70" y2="126" stroke="#64748b" stroke-width="1.5"/>
+          <text x="90" y="140" text-anchor="middle" font-size="7" fill="#94a3b8" font-family="monospace">MPH</text>
+          <circle cx="168" cy="115" r="28" fill="#0a0f1a" stroke="#334155" stroke-width="1.5"/>
+          <path d="M 168 115 L 168 92" stroke="#22c55e" stroke-width="2" stroke-linecap="round" transform="rotate(-20,168,115)"/>
+          <circle cx="168" cy="115" r="3.5" fill="#4a5568"/>
+          <text x="168" y="136" text-anchor="middle" font-size="7" fill="#94a3b8" font-family="monospace">RPM</text>
+          <text x="118" y="88" text-anchor="middle" font-size="7" fill="#64748b" font-weight="bold">${m==='Freightliner'?'FREIGHTLINER':m==='Kenworth'?'KENWORTH':m==='Peterbilt'?'PETERBILT':m==='International'?'INTL':m==='Mack'?'MACK':'W.STAR'}</text>
+          <rect x="54" y="163" width="148" height="16" rx="4" fill="#0d1117"/>
+          <rect x="57" y="165" width="28" height="12" rx="2" fill="#111827"/>
+          <rect x="88" y="165" width="28" height="12" rx="2" fill="#111827"/>
+          <rect x="119" y="165" width="28" height="12" rx="2" fill="#111827"/>
+          <rect x="150" y="165" width="28" height="12" rx="2" fill="#111827"/>
+          <circle cx="68" cy="171" r="3" fill="#ef4444" opacity="0.3"/>
+          <circle cx="80" cy="171" r="3" fill="#2563eb" opacity="0.4"/>
+          <circle cx="103" cy="171" r="3" fill="#22c55e" opacity="0.6"/>
+          <rect x="218" y="68" width="120" height="152" rx="6" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+          <rect x="224" y="76" width="108" height="68" rx="4" fill="#0a0f1a"/>
+          <rect x="226" y="78" width="104" height="64" rx="3" fill="#0f1e2e"/>
+          <rect x="230" y="82" width="40" height="6" rx="2" fill="#1e3a5f" opacity="0.8"/>
+          <rect x="230" y="91" width="60" height="4" rx="2" fill="#1e3a5f" opacity="0.5"/>
+          <rect x="230" y="98" width="50" height="4" rx="2" fill="#1e3a5f" opacity="0.5"/>
+          <text x="278" y="130" text-anchor="middle" font-size="7" fill="#334155" font-family="monospace">DISPLAY</text>
+          <rect x="225" y="150" width="108" height="12" rx="2" fill="#374151"/>
+          <circle cx="238" cy="167" r="9" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <circle cx="260" cy="167" r="9" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <circle cx="282" cy="167" r="9" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <circle cx="304" cy="167" r="9" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <rect x="225" y="183" width="22" height="10" rx="2" fill="#374151"/>
+          <rect x="252" y="183" width="22" height="10" rx="2" fill="#374151"/>
+          <rect x="279" y="183" width="22" height="10" rx="2" fill="#374151"/>
+          <rect x="306" y="183" width="22" height="10" rx="2" fill="#374151"/>
+          <rect x="345" y="100" width="47" height="95" rx="4" fill="#2d3748" stroke="#374151" stroke-width="1"/>
+          <rect x="350" y="140" width="37" height="30" rx="2" fill="#374151"/>
+          <rect x="361" y="153" width="15" height="4" rx="1" fill="#4a5568"/>
+          <rect x="68" y="182" width="44" height="35" rx="4" fill="#2d3748"/>
+          <rect x="28" y="200" width="42" height="5" rx="2" fill="#374151"/>
+          <rect x="112" y="197" width="38" height="5" rx="2" fill="#374151"/>
+          <circle cx="90" cy="227" r="28" fill="none" stroke="#374151" stroke-width="7"/>
+          <circle cx="90" cy="227" r="21" fill="none" stroke="#2d3748" stroke-width="2"/>
+          <line x1="90" y1="227" x2="90" y2="201" stroke="#2d3748" stroke-width="6" stroke-linecap="round"/>
+          <line x1="90" y1="227" x2="66" y2="242" stroke="#2d3748" stroke-width="6" stroke-linecap="round"/>
+          <line x1="90" y1="227" x2="114" y2="242" stroke="#2d3748" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="90" cy="227" r="11" fill="#374151"/>
+          <rect x="28" y="215" width="182" height="45" fill="#141c2b" opacity="0.6"/>
+          <path d="M 28 215 L 210 215 L 210 220 L 28 220 Z" fill="#334155" opacity="0.5"/>
+          <circle cx="${connLoc.cx}" cy="${connLoc.cy}" r="14" fill="#2563eb" opacity="0.15"/>
+          <circle cx="${connLoc.cx}" cy="${connLoc.cy}" r="9" fill="#2563eb" class="connector-pulse"/>
+          <rect x="${connLoc.cx-6}" y="${connLoc.cy-3}" width="12" height="7" rx="1" fill="#1e293b" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="${connLoc.lx}" y="${Math.min(connLoc.ly+12, h-3)}" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb" font-family="sans-serif">J1939 PORT</text>
+          `}
+
+        function renderNAMack(w,h,m){return`
+          <defs><linearGradient id="mackSky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.4"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#1a2030"/>
+          <rect x="0" y="0" width="26" height="${h}" fill="#2a3040"/>
+          <rect x="${w-26}" y="0" width="26" height="${h}" fill="#2a3040"/>
+          <path d="M 26 0 L 60 0 L 70 55 L 26 65 Z" fill="#2d3748"/>
+          <path d="M ${w-26} 0 L ${w-60} 0 L ${w-70} 55 L ${w-26} 65 Z" fill="#2d3748"/>
+          <path d="M 60 0 L ${w-60} 0 L ${w-70} 55 L 70 55 Z" fill="url(#mackSky)"/>
+          <path d="M 60 0 L ${w-60} 0 L ${w-70} 55 L 70 55 Z" fill="none" stroke="#111" stroke-width="3"/>
+          <path d="M 26 65 L ${w-26} 65 L ${w-20} 105 L 20 105 Z" fill="#2d3748"/>
+          <rect x="26" y="105" width="${w-52}" height="120" fill="#1a2030"/>
+          <rect x="44" y="68" width="168" height="120" rx="8" fill="#111827" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="128" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="#2563eb" font-family="sans-serif">MACK ANTHEM</text>
+          <circle cx="88" cy="118" r="32" fill="#0a0f1a" stroke="#374151" stroke-width="2"/>
+          <path d="M 88 118 L 88 92" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" transform="rotate(25,88,118)"/>
+          <circle cx="88" cy="118" r="4" fill="#374151"/>
+          <line x1="88" y1="86" x2="88" y2="93" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="111" y1="92" x2="105" y2="97" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="118" y1="111" x2="111" y2="113" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="65" y1="92" x2="71" y2="97" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="58" y1="111" x2="65" y2="113" stroke="#64748b" stroke-width="1.5"/>
+          <text x="88" y="142" text-anchor="middle" font-size="7" fill="#94a3b8">MPH</text>
+          <circle cx="168" cy="118" r="26" fill="#0a0f1a" stroke="#374151" stroke-width="1.5"/>
+          <path d="M 168 118 L 168 97" stroke="#22c55e" stroke-width="2" stroke-linecap="round" transform="rotate(-15,168,118)"/>
+          <circle cx="168" cy="118" r="3.5" fill="#374151"/>
+          <text x="168" y="137" text-anchor="middle" font-size="7" fill="#94a3b8">RPM</text>
+          <rect x="55" y="163" width="148" height="16" rx="3" fill="#0d1117"/>
+          <text x="128" y="175" text-anchor="middle" font-size="7" fill="#2563eb" font-family="monospace">mDRIVE AMT</text>
+          <path d="M 220 100 L 340 100 L 345 215 L 215 215 Z" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+          <rect x="224" y="108" width="108" height="65" rx="3" fill="#0a0f1a"/>
+          <rect x="226" y="110" width="104" height="61" rx="2" fill="#0f1e2e"/>
+          <text x="278" y="145" text-anchor="middle" font-size="7" fill="#334155">DISPLAY</text>
+          <rect x="218" y="180" width="118" height="55" rx="4" fill="#252e3d" stroke="#374151" stroke-width="1"/>
+          <circle cx="238" cy="198" r="8" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <circle cx="260" cy="198" r="8" fill="#374151" stroke="#4a5568" stroke-width="1"/>
+          <rect x="272" y="191" width="55" height="14" rx="2" fill="#374151"/>
+          <rect x="348" y="100" width="44" height="90" rx="4" fill="#2d3748" stroke="#374151" stroke-width="1"/>
+          <rect x="66" y="185" width="44" height="35" rx="4" fill="#252e3d"/>
+          <circle cx="88" cy="228" r="27" fill="none" stroke="#2d3748" stroke-width="8"/>
+          <circle cx="88" cy="228" r="19" fill="none" stroke="#252e3d" stroke-width="2"/>
+          <line x1="88" y1="228" x2="88" y2="203" stroke="#252e3d" stroke-width="7" stroke-linecap="round"/>
+          <line x1="88" y1="228" x2="65" y2="243" stroke="#252e3d" stroke-width="7" stroke-linecap="round"/>
+          <line x1="88" y1="228" x2="111" y2="243" stroke="#252e3d" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="88" cy="228" r="11" fill="#374151"/>
+          <text x="88" y="232" text-anchor="middle" font-size="6" fill="#2563eb" font-weight="bold">M</text>
+          <rect x="26" y="215" width="185" height="45" fill="#111" opacity="0.5"/>
+          <circle cx="200" cy="232" r="14" fill="#2563eb" opacity="0.15"/>
+          <circle cx="200" cy="232" r="9" fill="#2563eb" class="connector-pulse"/>
+          <rect x="194" y="229" width="12" height="7" rx="1" fill="#1e293b" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="200" y="252" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">J1939 PORT</text>
+          <text x="200" y="261" text-anchor="middle" font-size="6" fill="#fb923c">Center Console</text>
+          `}
+
+        function renderNAVolvo(w,h,m){return`
+          <defs><linearGradient id="volvoSky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#f0f9ff" stop-opacity="0.5"/></linearGradient><linearGradient id="volvoDash" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#e8edf4"/>
+          <rect x="0" y="0" width="26" height="${h}" fill="#d1d8e2"/>
+          <rect x="${w-26}" y="0" width="26" height="${h}" fill="#d1d8e2"/>
+          <path d="M 26 0 L 60 0 L 68 55 L 26 68 Z" fill="#c5cdd8"/>
+          <path d="M ${w-26} 0 L ${w-60} 0 L ${w-68} 55 L ${w-26} 68 Z" fill="#c5cdd8"/>
+          <path d="M 60 0 L ${w-60} 0 L ${w-68} 55 L 68 55 Z" fill="url(#volvoSky)"/>
+          <path d="M 60 0 L ${w-60} 0 L ${w-68} 55 L 68 55 Z" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+          <path d="M 26 68 L ${w-26} 68 L ${w-20} 110 L 20 110 Z" fill="url(#volvoDash)"/>
+          <rect x="26" y="110" width="${w-52}" height="120" fill="#e8edf4"/>
+          <rect x="44" y="73" width="170" height="115" rx="8" fill="#1a202c" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="50" y="79" width="158" height="75" rx="5" fill="#0a0f1a"/>
+          <rect x="52" y="81" width="154" height="71" rx="4" fill="#061218"/>
+          <text x="128" y="102" text-anchor="middle" font-size="16" fill="#22d3ee" font-family="monospace" font-weight="bold">62</text>
+          <text x="128" y="113" text-anchor="middle" font-size="7" fill="#64748b" font-family="monospace">MPH</text>
+          <text x="72" y="135" text-anchor="middle" font-size="9" fill="#22c55e" font-family="monospace">1850</text>
+          <text x="72" y="145" text-anchor="middle" font-size="6" fill="#4a5568">RPM</text>
+          <text x="183" y="135" text-anchor="middle" font-size="9" fill="#2563eb" font-family="monospace">D12</text>
+          <text x="183" y="145" text-anchor="middle" font-size="6" fill="#4a5568">GEAR</text>
+          <rect x="50" y="159" width="158" height="22" rx="3" fill="#111827"/>
+          <text x="88" y="175" text-anchor="middle" font-size="8" fill="#334155" font-family="monospace">VOLVO VNL</text>
+          <circle cx="170" cy="170" r="4" fill="#22c55e" opacity="0.6"/>
+          <circle cx="185" cy="170" r="4" fill="#f59e0b" opacity="0.3"/>
+          <rect x="222" y="73" width="124" height="150" rx="5" fill="#dde3ec" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="228" y="80" width="112" height="72" rx="4" fill="#0a0f1a"/>
+          <rect x="230" y="82" width="108" height="68" rx="3" fill="#0d1926"/>
+          <text x="284" y="120" text-anchor="middle" font-size="8" fill="#334155" font-family="monospace">MULTIMEDIA</text>
+          <rect x="230" y="160" width="108" height="14" rx="2" fill="#c8d0dc"/>
+          <circle cx="244" cy="183" r="9" fill="#c8d0dc" stroke="#94a3b8" stroke-width="1"/>
+          <circle cx="266" cy="183" r="9" fill="#c8d0dc" stroke="#94a3b8" stroke-width="1"/>
+          <circle cx="288" cy="183" r="9" fill="#c8d0dc" stroke="#94a3b8" stroke-width="1"/>
+          <circle cx="310" cy="183" r="9" fill="#c8d0dc" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="228" y="200" width="30" height="12" rx="2" fill="#c8d0dc"/>
+          <rect x="263" y="200" width="30" height="12" rx="2" fill="#c8d0dc"/>
+          <rect x="298" y="200" width="30" height="12" rx="2" fill="#c8d0dc"/>
+          <rect x="350" y="108" width="42" height="90" rx="4" fill="#d8dfe8" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="355" y="145" width="32" height="25" rx="2" fill="#c8d0dc"/>
+          <rect x="68" y="183" width="42" height="34" rx="3" fill="#d1d8e2"/>
+          <circle cx="89" cy="228" r="27" fill="none" stroke="#94a3b8" stroke-width="6"/>
+          <circle cx="89" cy="228" r="20" fill="none" stroke="#b0bac8" stroke-width="1.5"/>
+          <line x1="89" y1="228" x2="89" y2="203" stroke="#b0bac8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="89" y1="228" x2="66" y2="243" stroke="#b0bac8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="89" y1="228" x2="112" y2="243" stroke="#b0bac8" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="89" cy="228" r="10" fill="#c8d0dc"/>
+          <rect x="22" y="60" width="30" height="40" fill="#2563eb" opacity="0.1" rx="2"/>
+          <circle cx="32" cy="82" r="12" fill="#2563eb" opacity="0.15"/>
+          <circle cx="32" cy="82" r="8" fill="#2563eb" class="connector-pulse"/>
+          <rect x="26" y="79" width="12" height="7" rx="1" fill="#1e293b" stroke="#2563eb" stroke-width="1.5"/>
+          <path d="M 44 82 L 100 90" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3,2" fill="none"/>
+          <text x="104" y="88" font-size="8" font-weight="bold" fill="#2563eb">J1939 PORT</text>
+          <text x="104" y="98" font-size="7" fill="#fb923c">Near A-Pillar</text>
+          `}
+
+        function renderEUCabover(w,h,m){return`
+          <defs><linearGradient id="euSky${m.slice(0,3)}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#c7d8f0"/><stop offset="100%" stop-color="#e8f0f8" stop-opacity="0.4"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#1c2635"/>
+          <rect x="0" y="0" width="24" height="${h}" fill="#253040"/>
+          <rect x="${w-24}" y="0" width="24" height="${h}" fill="#253040"/>
+          <path d="M 24 0 L 55 0 L 58 50 L 24 60 Z" fill="#2d3a4a"/>
+          <path d="M ${w-24} 0 L ${w-55} 0 L ${w-58} 50 L ${w-24} 60 Z" fill="#2d3a4a"/>
+          <path d="M 55 0 L ${w-55} 0 L ${w-58} 50 L 58 50 Z" fill="url(#euSky${m.slice(0,3)})"/>
+          <path d="M 55 0 L ${w-55} 0 L ${w-58} 50 L 58 50 Z" fill="none" stroke="#1a202c" stroke-width="2.5"/>
+          <path d="M 24 60 L ${w-24} 60 L ${w-20} 100 L 20 100 Z" fill="#2a3545"/>
+          <rect x="24" y="100" width="${w-48}" height="135" fill="#1c2635"/>
+          <rect x="42" y="65" width="155" height="110" rx="7" fill="#111827" stroke="#374151" stroke-width="2"/>
+          <rect x="48" y="71" width="143" height="70" rx="4" fill="#080e18"/>
+          <rect x="50" y="73" width="139" height="15" rx="2" fill="#060b14"/>
+          <text x="120" y="84" text-anchor="middle" font-size="6" fill="#94a3b8" font-family="monospace">TACHOGRAPH</text>
+          <text x="100" y="112" text-anchor="middle" font-size="18" fill="#22d3ee" font-family="monospace" font-weight="bold">85</text>
+          <text x="100" y="123" text-anchor="middle" font-size="6" fill="#64748b">km/h</text>
+          <text x="163" y="112" text-anchor="middle" font-size="12" fill="#22c55e" font-family="monospace">1450</text>
+          <text x="163" y="123" text-anchor="middle" font-size="6" fill="#64748b">RPM</text>
+          <rect x="48" y="144" width="143" height="25" rx="3" fill="#0d1117"/>
+          <text x="70" y="160" text-anchor="middle" font-size="7" fill="#64748b">D5 ▶</text>
+          <text x="120" y="160" text-anchor="middle" font-size="7" fill="#22c55e">OK</text>
+          <text x="162" y="160" text-anchor="middle" font-size="7" fill="#2563eb" font-family="monospace">${m.slice(0,6).toUpperCase()}</text>
+          <rect x="205" y="65" width="145" height="155" rx="5" fill="#253040" stroke="#374151" stroke-width="1.5"/>
+          <rect x="210" y="72" width="135" height="78" rx="4" fill="#080e18"/>
+          <rect x="212" y="74" width="131" height="74" rx="3" fill="#0a1520"/>
+          <text x="277" y="115" text-anchor="middle" font-size="8" fill="#334155" font-family="sans-serif">MULTIMEDIA</text>
+          <text x="277" y="127" text-anchor="middle" font-size="6" fill="#1e3a5f">FleetBoard / Connect</text>
+          <rect x="210" y="156" width="135" height="15" rx="2" fill="#2a3545"/>
+          <circle cx="224" cy="175" r="8" fill="#2a3545" stroke="#374151" stroke-width="1"/>
+          <circle cx="245" cy="175" r="8" fill="#2a3545" stroke="#374151" stroke-width="1"/>
+          <circle cx="266" cy="175" r="8" fill="#2a3545" stroke="#374151" stroke-width="1"/>
+          <rect x="278" y="167" width="55" height="16" rx="3" fill="#2a3545" stroke="#374151" stroke-width="1"/>
+          <rect x="212" y="193" width="40" height="20" rx="3" fill="#374151"/>
+          <text x="232" y="207" text-anchor="middle" font-size="8" fill="#94a3b8">AUTO</text>
+          <rect x="62" y="175" width="42" height="38" rx="3" fill="#253040"/>
+          <circle cx="83" cy="230" r="26" fill="none" stroke="#334155" stroke-width="7"/>
+          <circle cx="83" cy="230" r="19" fill="none" stroke="#2a3545" stroke-width="1.5"/>
+          <line x1="83" y1="230" x2="83" y2="206" stroke="#2a3545" stroke-width="6" stroke-linecap="round"/>
+          <line x1="83" y1="230" x2="60" y2="243" stroke="#2a3545" stroke-width="6" stroke-linecap="round"/>
+          <line x1="83" y1="230" x2="106" y2="243" stroke="#2a3545" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="83" cy="230" r="10" fill="#374151"/>
+          <rect x="24" y="213" width="173" height="47" fill="#0a0f18" opacity="0.5"/>
+          <rect x="34" y="222" width="32" height="20" rx="2" fill="#0d1117" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="40" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="46" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="52" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="58" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="40" cy="235" r="1.5" fill="#64748b"/>
+          <circle cx="46" cy="235" r="1.5" fill="#64748b"/>
+          <circle cx="52" cy="235" r="1.5" fill="#64748b"/>
+          <circle cx="58" cy="235" r="1.5" fill="#64748b"/>
+          <text x="50" y="252" text-anchor="middle" font-size="7" fill="#64748b" font-weight="bold">OBD-II</text>
+          <rect x="140" y="220" width="28" height="20" rx="2" fill="#0d1117" stroke="#2563eb" stroke-width="2"/>
+          <circle cx="148" cy="227" r="2" fill="#2563eb"/>
+          <circle cx="156" cy="227" r="2" fill="#2563eb"/>
+          <circle cx="148" cy="234" r="2" fill="#2563eb"/>
+          <circle cx="156" cy="234" r="2" fill="#2563eb"/>
+          <circle cx="152" cy="230" r="9" fill="#2563eb" opacity="0.15"/>
+          <circle cx="152" cy="230" r="5" fill="#2563eb" class="connector-pulse"/>
+          <text x="154" y="252" text-anchor="middle" font-size="7" fill="#2563eb" font-weight="bold">FMS PORT</text>
+          <text x="154" y="261" text-anchor="middle" font-size="6" fill="#fb923c">Primary Fleet Port</text>
+          `}
+
+        function renderMediumDuty(w,h,m){return`
+          <defs><linearGradient id="mdSky${m.slice(0,2)}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#eff6ff" stop-opacity="0.5"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#e8edf2"/>
+          <rect x="0" y="0" width="24" height="${h}" fill="#d1d8e0"/>
+          <rect x="${w-24}" y="0" width="24" height="${h}" fill="#d1d8e0"/>
+          <path d="M 24 0 L 56 0 L 64 52 L 24 62 Z" fill="#c0c8d2"/>
+          <path d="M ${w-24} 0 L ${w-56} 0 L ${w-64} 52 L ${w-24} 62 Z" fill="#c0c8d2"/>
+          <path d="M 56 0 L ${w-56} 0 L ${w-64} 52 L 64 52 Z" fill="url(#mdSky${m.slice(0,2)})"/>
+          <path d="M 56 0 L ${w-56} 0 L ${w-64} 52 L 64 52 Z" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M 24 62 L ${w-24} 62 L ${w-22} 102 L 22 102 Z" fill="#c8d0da"/>
+          <rect x="24" y="102" width="${w-48}" height="130" fill="#d4dce5"/>
+          <rect x="44" y="68" width="152" height="106" rx="6" fill="#2d3748" stroke="#475569" stroke-width="1.5"/>
+          <circle cx="86" cy="108" r="30" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+          <path d="M 86 108 L 86 83" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" transform="rotate(40,86,108)"/>
+          <circle cx="86" cy="108" r="4" fill="#374151"/>
+          <line x1="86" y1="78" x2="86" y2="85" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="108" y1="85" x2="102" y2="90" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="114" y1="104" x2="107" y2="106" stroke="#64748b" stroke-width="1.5"/>
+          <text x="86" y="131" text-anchor="middle" font-size="7" fill="#94a3b8">MPH</text>
+          <circle cx="158" cy="110" r="24" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+          <path d="M 158 110 L 158 90" stroke="#22c55e" stroke-width="2" stroke-linecap="round" transform="rotate(-10,158,110)"/>
+          <circle cx="158" cy="110" r="3.5" fill="#374151"/>
+          <text x="158" y="128" text-anchor="middle" font-size="7" fill="#94a3b8">RPM</text>
+          <text x="120" y="84" text-anchor="middle" font-size="7" fill="#64748b" font-weight="bold">${m.toUpperCase().slice(0,8)}</text>
+          <rect x="52" y="152" width="136" height="14" rx="3" fill="#1a2030"/>
+          <circle cx="68" cy="159" r="3" fill="#22c55e" opacity="0.5"/>
+          <circle cx="80" cy="159" r="3" fill="#f59e0b" opacity="0.3"/>
+          <circle cx="92" cy="159" r="3" fill="#ef4444" opacity="0.2"/>
+          <rect x="205" y="70" width="130" height="145" rx="5" fill="#c0c8d4" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="212" y="78" width="116" height="60" rx="3" fill="#1a2030"/>
+          <text x="270" y="112" text-anchor="middle" font-size="8" fill="#334155">INFOTAINMENT</text>
+          <rect x="212" y="145" width="116" height="14" rx="2" fill="#b0bac6"/>
+          <circle cx="228" cy="168" r="8" fill="#b0bac6" stroke="#94a3b8" stroke-width="1"/>
+          <circle cx="249" cy="168" r="8" fill="#b0bac6" stroke="#94a3b8" stroke-width="1"/>
+          <circle cx="270" cy="168" r="8" fill="#b0bac6" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="212" y="183" width="25" height="10" rx="2" fill="#b0bac6"/>
+          <rect x="242" y="183" width="25" height="10" rx="2" fill="#b0bac6"/>
+          <rect x="272" y="183" width="25" height="10" rx="2" fill="#b0bac6"/>
+          <rect x="340" y="100" width="52" height="90" rx="4" fill="#b8c0cc" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="346" y="130" width="40" height="28" rx="2" fill="#a8b0bc"/>
+          <rect x="68" y="178" width="40" height="34" rx="3" fill="#c0c8d4"/>
+          <rect x="28" y="196" width="42" height="4" rx="2" fill="#b0bac6"/>
+          <circle cx="88" cy="226" r="26" fill="none" stroke="#94a3b8" stroke-width="7"/>
+          <circle cx="88" cy="226" r="19" fill="none" stroke="#b0bac6" stroke-width="1.5"/>
+          <line x1="88" y1="226" x2="88" y2="202" stroke="#b0bac6" stroke-width="6" stroke-linecap="round"/>
+          <line x1="88" y1="226" x2="88" y2="250" stroke="#b0bac6" stroke-width="5" stroke-linecap="round"/>
+          <line x1="88" y1="226" x2="64" y2="226" stroke="#b0bac6" stroke-width="5" stroke-linecap="round"/>
+          <line x1="88" y1="226" x2="112" y2="226" stroke="#b0bac6" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="88" cy="226" r="10" fill="#b0bac6"/>
+          <rect x="24" y="212" width="175" height="48" fill="#1a2030" opacity="0.3"/>
+          <rect x="24" y="212" width="175" height="5" fill="#94a3b8" opacity="0.2"/>
+          <rect x="55" y="218" width="34" height="22" rx="2" fill="#111827" stroke="#22c55e" stroke-width="1.5"/>
+          <circle cx="61" cy="225" r="1.5" fill="#64748b"/>
+          <circle cx="68" cy="225" r="1.5" fill="#64748b"/>
+          <circle cx="75" cy="225" r="1.5" fill="#64748b"/>
+          <circle cx="82" cy="225" r="1.5" fill="#64748b"/>
+          <circle cx="61" cy="232" r="1.5" fill="#64748b"/>
+          <circle cx="68" cy="232" r="1.5" fill="#64748b"/>
+          <circle cx="75" cy="232" r="1.5" fill="#64748b"/>
+          <circle cx="82" cy="232" r="1.5" fill="#64748b"/>
+          <circle cx="72" cy="229" r="11" fill="#2563eb" opacity="0.15"/>
+          <circle cx="72" cy="229" r="7" fill="#2563eb" class="connector-pulse"/>
+          <text x="72" y="252" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">OBD-II PORT</text>
+          <text x="72" y="261" text-anchor="middle" font-size="6" fill="#fb923c">Under Dash Left</text>
+          `}
+
+        function renderChinaHD(w,h,m){
+          const isDash=(m==='Sinotruk'||m==='Foton');
+          return`
+          <defs><linearGradient id="cnSky${m.slice(0,2)}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fecaca"/><stop offset="100%" stop-color="#fff1f1" stop-opacity="0.4"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#1c2230"/>
+          <rect x="0" y="0" width="26" height="${h}" fill="#253040"/>
+          <rect x="${w-26}" y="0" width="26" height="${h}" fill="#253040"/>
+          <path d="M 26 0 L 58 0 L 66 55 L 26 68 Z" fill="#2d3a48"/>
+          <path d="M ${w-26} 0 L ${w-58} 0 L ${w-66} 55 L ${w-26} 68 Z" fill="#2d3a48"/>
+          <path d="M 58 0 L ${w-58} 0 L ${w-66} 55 L 66 55 Z" fill="url(#cnSky${m.slice(0,2)})"/>
+          <path d="M 58 0 L ${w-58} 0 L ${w-66} 55 L 66 55 Z" fill="none" stroke="#1a202c" stroke-width="2.5"/>
+          <path d="M 26 68 L ${w-26} 68 L ${w-22} 110 L 22 110 Z" fill="#2d3a48"/>
+          <rect x="26" y="110" width="${w-52}" height="125" fill="#1c2230"/>
+          <rect x="44" y="74" width="158" height="114" rx="6" fill="#111827" stroke="#374151" stroke-width="2"/>
+          <circle cx="88" cy="118" r="32" fill="#0a0f1a" stroke="#334155" stroke-width="1.5"/>
+          <path d="M 88 118 L 88 92" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" transform="rotate(20,88,118)"/>
+          <circle cx="88" cy="118" r="4" fill="#374151"/>
+          <line x1="88" y1="86" x2="88" y2="93" stroke="#374151" stroke-width="1.2"/>
+          <line x1="110" y1="92" x2="104" y2="97" stroke="#374151" stroke-width="1.2"/>
+          <line x1="117" y1="111" x2="110" y2="113" stroke="#374151" stroke-width="1.2"/>
+          <line x1="66" y1="92" x2="72" y2="97" stroke="#374151" stroke-width="1.2"/>
+          <line x1="59" y1="111" x2="66" y2="113" stroke="#374151" stroke-width="1.2"/>
+          <text x="88" y="142" text-anchor="middle" font-size="7" fill="#94a3b8">km/h</text>
+          <circle cx="164" cy="118" r="27" fill="#0a0f1a" stroke="#334155" stroke-width="1.5"/>
+          <path d="M 164 118 L 164 96" stroke="#22c55e" stroke-width="2" stroke-linecap="round" transform="rotate(-10,164,118)"/>
+          <circle cx="164" cy="118" r="3.5" fill="#374151"/>
+          <text x="164" y="138" text-anchor="middle" font-size="7" fill="#94a3b8">RPM</text>
+          <text x="126" y="86" text-anchor="middle" font-size="7" fill="#ef4444" font-weight="bold">${m.toUpperCase().slice(0,7)}</text>
+          <rect x="52" y="163" width="132" height="16" rx="3" fill="#0d1117"/>
+          <text x="118" y="175" text-anchor="middle" font-size="7" fill="#64748b" font-family="monospace">GB/T TELEM.</text>
+          <rect x="210" y="75" width="130" height="150" rx="5" fill="#253040" stroke="#374151" stroke-width="1.5"/>
+          <rect x="216" y="83" width="118" height="68" rx="3" fill="#0a0f1a"/>
+          <text x="275" y="122" text-anchor="middle" font-size="8" fill="#374151">DISPLAY</text>
+          <rect x="216" y="158" width="118" height="12" rx="2" fill="#2d3a48"/>
+          <circle cx="232" cy="178" r="8" fill="#2d3a48" stroke="#374151" stroke-width="1"/>
+          <circle cx="254" cy="178" r="8" fill="#2d3a48" stroke="#374151" stroke-width="1"/>
+          <circle cx="276" cy="178" r="8" fill="#2d3a48" stroke="#374151" stroke-width="1"/>
+          <circle cx="298" cy="178" r="8" fill="#2d3a48" stroke="#374151" stroke-width="1"/>
+          <rect x="346" y="108" width="46" height="90" rx="4" fill="#253040" stroke="#374151" stroke-width="1"/>
+          <rect x="66" y="183" width="44" height="35" rx="3" fill="#253040"/>
+          <circle cx="88" cy="229" r="27" fill="none" stroke="#334155" stroke-width="7"/>
+          <circle cx="88" cy="229" r="20" fill="none" stroke="#2d3a48" stroke-width="1.5"/>
+          <line x1="88" y1="229" x2="88" y2="204" stroke="#2d3a48" stroke-width="6" stroke-linecap="round"/>
+          <line x1="88" y1="229" x2="64" y2="244" stroke="#2d3a48" stroke-width="6" stroke-linecap="round"/>
+          <line x1="88" y1="229" x2="112" y2="244" stroke="#2d3a48" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="88" cy="229" r="10" fill="#374151"/>
+          ${isDash?`
+          <rect x="186" y="192" width="18" height="25" rx="2" fill="#0a0f1a" stroke="#ef4444" stroke-width="1.5"/>
+          <circle cx="190" cy="199" r="1.5" fill="#ef4444"/>
+          <circle cx="200" cy="199" r="1.5" fill="#ef4444"/>
+          <circle cx="190" cy="207" r="1.5" fill="#ef4444"/>
+          <circle cx="200" cy="207" r="1.5" fill="#ef4444"/>
+          <circle cx="195" cy="204" r="9" fill="#2563eb" opacity="0.15"/>
+          <circle cx="195" cy="204" r="6" fill="#2563eb" class="connector-pulse"/>
+          <text x="195" y="228" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">DIAGNOSTIC</text>
+          <text x="195" y="237" text-anchor="middle" font-size="6" fill="#fb923c">Dash Panel</text>
+          `:`
+          <rect x="26" y="218" width="175" height="47" fill="#080c14" opacity="0.5"/>
+          <rect x="50" y="222" width="30" height="18" rx="2" fill="#0a0f1a" stroke="#2563eb" stroke-width="1.5"/>
+          <circle cx="56" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="62" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="68" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="74" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="56" cy="233" r="1.5" fill="#64748b"/>
+          <circle cx="62" cy="233" r="1.5" fill="#64748b"/>
+          <circle cx="68" cy="233" r="1.5" fill="#64748b"/>
+          <circle cx="74" cy="233" r="1.5" fill="#64748b"/>
+          <circle cx="65" cy="230" r="11" fill="#2563eb" opacity="0.15"/>
+          <circle cx="65" cy="230" r="7" fill="#2563eb" class="connector-pulse"/>
+          <text x="65" y="252" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">DIAG PORT</text>
+          <text x="65" y="261" text-anchor="middle" font-size="6" fill="#fb923c">Under Dash</text>
+          `}
+          <text x="${w-58}" y="${h-6}" text-anchor="middle" font-size="6" fill="#374151">GB/T 19056</text>
+          `}
+
+        function renderEVSpecial(w,h,m){
+          const isTesla=(m==='Tesla Semi');
+          return`
+          <defs><linearGradient id="evSky${m.slice(0,2)}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${isTesla?'#e0f2fe':'#ecfdf5'}"/><stop offset="100%" stop-color="${isTesla?'#f0f9ff':'#f0fdf4'}" stop-opacity="0.5"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="${isTesla?'#f8fafc':'#f0fdf4'}"/>
+          <rect x="0" y="0" width="24" height="${h}" fill="${isTesla?'#e2e8f0':'#dcfce7'}"/>
+          <rect x="${w-24}" y="0" width="24" height="${h}" fill="${isTesla?'#e2e8f0':'#dcfce7'}"/>
+          <path d="M 24 0 L 54 0 L 60 48 L 24 58 Z" fill="${isTesla?'#cbd5e1':'#bbf7d0'}"/>
+          <path d="M ${w-24} 0 L ${w-54} 0 L ${w-60} 48 L ${w-24} 58 Z" fill="${isTesla?'#cbd5e1':'#bbf7d0'}"/>
+          <path d="M 54 0 L ${w-54} 0 L ${w-60} 48 L 60 48 Z" fill="url(#evSky${m.slice(0,2)})"/>
+          <path d="M 54 0 L ${w-54} 0 L ${w-60} 48 L 60 48 Z" fill="none" stroke="${isTesla?'#94a3b8':'#6ee7b7'}" stroke-width="2"/>
+          <path d="M 24 58 L ${w-24} 58 L ${w-20} 95 L 20 95 Z" fill="${isTesla?'#e2e8f0':'#d1fae5'}"/>
+          <rect x="24" y="95" width="${w-48}" height="135" fill="${isTesla?'#f1f5f9':'#ecfdf5'}"/>
+          <rect x="130" y="62" width="170" height="150" rx="8" fill="#0a0f1a" stroke="${isTesla?'#64748b':'#22c55e'}" stroke-width="2"/>
+          <rect x="134" y="66" width="162" height="142" rx="6" fill="#050d18"/>
+          <rect x="138" y="70" width="154" height="20" rx="3" fill="#0f1e2e"/>
+          <text x="215" y="84" text-anchor="middle" font-size="8" fill="#22d3ee" font-family="monospace">${isTesla?'TESLA':'NIKOLA'} DRIVE</text>
+          <rect x="138" y="95" width="154" height="72" rx="2" fill="#0a1520"/>
+          <text x="215" y="135" text-anchor="middle" font-size="9" fill="#334155">Navigation</text>
+          <rect x="138" y="172" width="154" height="28" rx="2" fill="#0d1a20"/>
+          <rect x="142" y="176" width="${isTesla?120:90}" height="20" rx="2" fill="${isTesla?'#22c55e':'#86efac'}"/>
+          <text x="215" y="190" text-anchor="middle" font-size="8" fill="#0f172a">${isTesla?'87%':'73%'} SOC</text>
+          <rect x="36" y="68" width="88" height="95" rx="6" fill="#0a0f1a" stroke="#374151" stroke-width="1.5"/>
+          <text x="80" y="90" text-anchor="middle" font-size="8" fill="#22d3ee" font-family="monospace">62</text>
+          <text x="80" y="100" text-anchor="middle" font-size="6" fill="#64748b">MPH</text>
+          <rect x="42" y="105" width="76" height="8" rx="3" fill="#1a2030"/>
+          <rect x="44" y="106" width="${isTesla?64:48}" height="6" rx="2" fill="#22c55e"/>
+          <text x="80" y="125" text-anchor="middle" font-size="6" fill="#64748b">REGEN: HIGH</text>
+          <text x="80" y="137" text-anchor="middle" font-size="7" fill="${isTesla?'#64748b':'#22c55e'}">${isTesla?'AUTOPILOT':'ZERO EM.'}</text>
+          <rect x="36" y="145" width="88" height="16" rx="3" fill="#0d1117"/>
+          <text x="80" y="157" text-anchor="middle" font-size="6" fill="#4a5568" font-family="monospace">285 mi RANGE</text>
+          <rect x="66" y="185" width="42" height="30" rx="3" fill="${isTesla?'#e2e8f0':'#d1fae5'}"/>
+          <path d="M 87 226 m -26 0 a 26 26 0 1 1 52 0" fill="none" stroke="${isTesla?'#94a3b8':'#6ee7b7'}" stroke-width="7"/>
+          <line x1="61" y1="226" x2="87" y2="208" stroke="${isTesla?'#94a3b8':'#6ee7b7'}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="113" y1="226" x2="87" y2="208" stroke="${isTesla?'#94a3b8':'#6ee7b7'}" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="87" cy="208" r="9" fill="${isTesla?'#cbd5e1':'#bbf7d0'}"/>
+          ${isTesla?`
+          <circle cx="87" cy="232" r="18" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+          <line x1="76" y1="221" x2="98" y2="243" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="98" y1="221" x2="76" y2="243" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="87" y="260" text-anchor="middle" font-size="8" font-weight="bold" fill="#ef4444">NO OBD PORT</text>
+          <text x="87" y="270" text-anchor="middle" font-size="7" fill="#ef4444">Use Tesla Fleet API</text>
+          `:`
+          <rect x="24" y="215" width="105" height="45" fill="#0a0f18" opacity="0.3"/>
+          <rect x="44" y="220" width="30" height="18" rx="2" fill="#111827" stroke="#eab308" stroke-width="1.5"/>
+          <circle cx="50" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="56" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="62" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="68" cy="228" r="1.5" fill="#64748b"/>
+          <circle cx="59" cy="229" r="9" fill="#2563eb" opacity="0.15"/>
+          <circle cx="59" cy="229" r="6" fill="#2563eb" class="connector-pulse"/>
+          <text x="59" y="250" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">9-PIN PORT</text>
+          <text x="59" y="259" text-anchor="middle" font-size="6" fill="#fb923c">Chassis Only</text>
+          <rect x="48" y="237" width="22" height="8" rx="1" fill="#fef3c7" opacity="0.8"/>
+          <text x="59" y="244" text-anchor="middle" font-size="5" fill="#92400e" font-weight="bold">LIMITED</text>
+          `}
+          `}
+
+        function renderAPAC(w,h,m){return`
+          <defs><linearGradient id="apacSky${m.slice(0,2)}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#d1fae5"/><stop offset="100%" stop-color="#ecfdf5" stop-opacity="0.5"/></linearGradient></defs>
+          <rect width="${w}" height="${h}" fill="#1c2530"/>
+          <rect x="0" y="0" width="24" height="${h}" fill="#243040"/>
+          <rect x="${w-24}" y="0" width="24" height="${h}" fill="#243040"/>
+          <path d="M 24 0 L 56 0 L 64 52 L 24 62 Z" fill="#2a3845"/>
+          <path d="M ${w-24} 0 L ${w-56} 0 L ${w-64} 52 L ${w-24} 62 Z" fill="#2a3845"/>
+          <path d="M 56 0 L ${w-56} 0 L ${w-64} 52 L 64 52 Z" fill="url(#apacSky${m.slice(0,2)})"/>
+          <path d="M 56 0 L ${w-56} 0 L ${w-64} 52 L 64 52 Z" fill="none" stroke="#1a202c" stroke-width="2.5"/>
+          <path d="M 24 62 L ${w-24} 62 L ${w-20} 100 L 20 100 Z" fill="#2a3845"/>
+          <rect x="24" y="100" width="${w-48}" height="130" fill="#1c2530"/>
+          <rect x="44" y="68" width="158" height="110" rx="7" fill="#111827" stroke="#22c55e" stroke-width="1.5"/>
+          <rect x="50" y="74" width="146" height="72" rx="4" fill="#060e16"/>
+          <text x="124" y="102" text-anchor="middle" font-size="15" fill="#22d3ee" font-family="monospace" font-weight="bold">68</text>
+          <text x="124" y="113" text-anchor="middle" font-size="6" fill="#64748b">km/h</text>
+          <text x="68" y="128" text-anchor="middle" font-size="9" fill="#22c55e" font-family="monospace">1320</text>
+          <text x="68" y="137" text-anchor="middle" font-size="6" fill="#4a5568">RPM</text>
+          <text x="176" y="128" text-anchor="middle" font-size="9" fill="#f59e0b" font-family="monospace">D7</text>
+          <text x="176" y="137" text-anchor="middle" font-size="6" fill="#4a5568">GEAR</text>
+          <rect x="50" y="149" width="146" height="20" rx="3" fill="#0d1117"/>
+          <text x="100" y="162" text-anchor="middle" font-size="7" fill="#22c55e" font-family="monospace">${m==='FUSO'?'FUSO FLEETBOARD':'UD TELEMATICS'}</text>
+          <circle cx="180" cy="159" r="4" fill="#22c55e" opacity="0.7"/>
+          <rect x="210" y="68" width="130" height="152" rx="5" fill="#243040" stroke="#374151" stroke-width="1.5"/>
+          <rect x="216" y="76" width="118" height="68" rx="3" fill="#0a0f1a"/>
+          <text x="275" y="115" text-anchor="middle" font-size="8" fill="#334155">MULTIMEDIA</text>
+          <rect x="216" y="150" width="118" height="14" rx="2" fill="#2a3845"/>
+          <circle cx="230" cy="172" r="8" fill="#2a3845" stroke="#374151" stroke-width="1"/>
+          <circle cx="250" cy="172" r="8" fill="#2a3845" stroke="#374151" stroke-width="1"/>
+          <circle cx="270" cy="172" r="8" fill="#2a3845" stroke="#374151" stroke-width="1"/>
+          <circle cx="290" cy="172" r="8" fill="#2a3845" stroke="#374151" stroke-width="1"/>
+          <rect x="216" y="190" width="118" height="22" rx="3" fill="#2a3845"/>
+          <text x="275" y="205" text-anchor="middle" font-size="7" fill="#64748b">ESCOT AMT</text>
+          <rect x="346" y="100" width="46" height="90" rx="4" fill="#243040" stroke="#374151" stroke-width="1"/>
+          <rect x="64" y="180" width="44" height="36" rx="3" fill="#243040"/>
+          <circle cx="86" cy="228" r="27" fill="none" stroke="#2a3845" stroke-width="7"/>
+          <circle cx="86" cy="228" r="20" fill="none" stroke="#374151" stroke-width="1.5"/>
+          <line x1="86" y1="228" x2="86" y2="203" stroke="#374151" stroke-width="6" stroke-linecap="round"/>
+          <line x1="86" y1="228" x2="63" y2="243" stroke="#374151" stroke-width="6" stroke-linecap="round"/>
+          <line x1="86" y1="228" x2="109" y2="243" stroke="#374151" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="86" cy="228" r="10" fill="#374151"/>
+          <rect x="24" y="215" width="178" height="45" fill="#080c14" opacity="0.4"/>
+          <rect x="24" y="215" width="178" height="4" fill="#22c55e" opacity="0.15"/>
+          <rect x="40" y="220" width="30" height="18" rx="2" fill="#0d1117" stroke="#64748b" stroke-width="1.2"/>
+          <circle cx="46" cy="227" r="1.5" fill="#4a5568"/>
+          <circle cx="52" cy="227" r="1.5" fill="#4a5568"/>
+          <circle cx="58" cy="227" r="1.5" fill="#4a5568"/>
+          <circle cx="64" cy="227" r="1.5" fill="#4a5568"/>
+          <circle cx="46" cy="233" r="1.5" fill="#4a5568"/>
+          <circle cx="52" cy="233" r="1.5" fill="#4a5568"/>
+          <circle cx="58" cy="233" r="1.5" fill="#4a5568"/>
+          <circle cx="64" cy="233" r="1.5" fill="#4a5568"/>
+          <text x="55" y="247" text-anchor="middle" font-size="6" fill="#4a5568">OBD-II</text>
+          <rect x="84" y="218" width="26" height="20" rx="2" fill="#0d1117" stroke="#22c55e" stroke-width="1.5"/>
+          <circle cx="90" cy="225" r="2" fill="#22c55e"/>
+          <circle cx="97" cy="225" r="2" fill="#22c55e"/>
+          <circle cx="90" cy="231" r="2" fill="#22c55e"/>
+          <circle cx="97" cy="231" r="2" fill="#22c55e"/>
+          <circle cx="97" cy="228" r="12" fill="#2563eb" opacity="0.12"/>
+          <circle cx="97" cy="228" r="7" fill="#2563eb" class="connector-pulse"/>
+          <text x="97" y="250" text-anchor="middle" font-size="8" font-weight="bold" fill="#2563eb">FMS PORT</text>
+          <text x="97" y="259" text-anchor="middle" font-size="6" fill="#fb923c">Under Dash</text>
+          `}
+
+
+                function renderConnectorPinout(c){if(c.includes('Deutsch'))return`<svg viewBox="0 0 150 120" class="connector-pinout"><circle cx="75" cy="50" r="35" fill="none" stroke="#334155" stroke-width="2"/><circle cx="60" cy="30" r="3" fill="#3b82f6"/><text x="60" y="20" class="pin-diagram-function">A</text><circle cx="75" cy="18" r="3" fill="#3b82f6"/><text x="75" y="8" class="pin-diagram-function">B</text><circle cx="90" cy="30" r="3" fill="#3b82f6"/><text x="90" y="20" class="pin-diagram-function">C</text><circle cx="52" cy="50" r="3" fill="#8b5cf6"/><text x="42" y="55" class="pin-diagram-function">D</text><circle cx="98" cy="50" r="3" fill="#8b5cf6"/><text x="108" y="55" class="pin-diagram-function">E</text><circle cx="52" cy="70" r="3" fill="#ef4444"/><text x="52" y="90" class="pin-diagram-function">F</text><circle cx="65" cy="80" r="3" fill="#22c55e"/><text x="65" y="100" class="pin-diagram-function">G</text><circle cx="75" cy="82" r="3" fill="#eab308"/><text x="75" y="102" class="pin-diagram-function">H</text><circle cx="85" cy="80" r="3" fill="#22c55e"/><text x="85" y="100" class="pin-diagram-function">I</text><circle cx="98" cy="70" r="3" fill="#ef4444"/><text x="98" y="90" class="pin-diagram-function">J</text><text x="75" y="115" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">9-pin Deutsch</text></svg>`;if(c.includes('OBD-II'))return`<svg viewBox="0 0 150 100" class="connector-pinout"><path d="M 35 20 L 115 20 L 125 70 L 25 70 Z" fill="none" stroke="#334155" stroke-width="1.5"/><circle cx="45" cy="30" r="2" fill="#3b82f6"/><text x="45" y="22" class="pin-diagram-function">1</text><circle cx="60" cy="30" r="2" fill="#ef4444"/><text x="60" y="22" class="pin-diagram-function">2</text><circle cx="75" cy="30" r="2" fill="#22c55e"/><text x="75" y="22" class="pin-diagram-function">3</text><circle cx="50" cy="60" r="2" fill="#8b5cf6"/><text x="50" y="78" class="pin-diagram-function">7</text><circle cx="65" cy="60" r="2" fill="#eab308"/><text x="65" y="78" class="pin-diagram-function">8</text><circle cx="80" cy="60" r="2" fill="#2563eb"/><text x="80" y="78" class="pin-diagram-function">12</text><text x="75" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e293b">16-pin OBD-II</text></svg>`;if(c.includes('FMS'))return`<svg viewBox="0 0 150 100" class="connector-pinout"><rect x="45" y="15" width="60" height="50" rx="3" fill="none" stroke="#334155" stroke-width="2"/><circle cx="55" cy="28" r="2" fill="#3b82f6"/><text x="55" y="20" class="pin-diagram-function">1</text><circle cx="75" cy="28" r="2" fill="#ef4444"/><text x="75" y="20" class="pin-diagram-function">2</text><circle cx="55" cy="55" r="2" fill="#8b5cf6"/><text x="55" y="72" class="pin-diagram-function">4</text><circle cx="75" cy="55" r="2" fill="#eab308"/><text x="75" y="72" class="pin-diagram-function">5</text><text x="75" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e293b">FMS 6-pin</text></svg>`;return`<svg viewBox="0 0 150 100" class="connector-pinout"><rect x="40" y="20" width="70" height="50" rx="4" fill="#f8fafc" stroke="#8b5cf6" stroke-width="2"/><text x="75" y="50" text-anchor="middle" font-size="11" font-weight="bold" fill="#8b5cf6">Proprietary</text><path d="M 65 60 L 75 75 L 85 60" fill="#8b5cf6"/><text x="75" y="90" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e293b">Connector</text></svg>`}
+
+        function renderInstallationGuide(){const g=document.getElementById('installation-grid');g.innerHTML=trucks.map(t=>{const r=getConnectorBadgeClass(t.primaryConnector),b=getRegionBadgeRegion(t.region);return`<div class="make-card"><div class="flex justify-between items-start mb-4"><div><h3 class="text-xl font-bold text-slate-900">${t.make}</h3><p class="text-sm text-slate-600">${t.origin}</p></div><div class="flex gap-2"><span class="region-badge ${b}">${t.region}</span>${t.evSpecial?'<span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-bold">EV</span>':''}</div></div><div class="mb-4">${renderDashboard(t.cabType,t.make)}</div><div class="flex gap-4 mb-4 items-center justify-between"><div><h4 class="font-semibold text-slate-900 mb-2">Connector Type</h4><span class="connector-badge ${r}">${t.primaryConnector}</span>${t.allConnectors.length>1?`<p class="text-xs text-slate-600 mt-2">Also available: ${t.allConnectors.filter(c=>c!==t.primaryConnector).join(', ')}</p>`:''}</div><div>${renderConnectorPinout(t.primaryConnector)}</div></div><div class="bg-slate-50 p-4 rounded-lg mb-4"><h4 class="font-semibold text-slate-900 mb-2">Connector Location</h4><p class="text-sm text-slate-700">${t.connectorLocation}</p><p class="text-xs text-slate-600 mt-2"><strong>Baud Rate:</strong> ${t.baudRate}</p><p class="text-xs text-slate-600"><strong>Access Level:</strong> ${t.accessLevel}</p></div>${t.evSpecial?`<div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 mb-4"><p class="text-xs font-semibold text-yellow-800">EV Safety Warning</p><p class="text-xs text-yellow-700 mt-1">This vehicle has high-voltage systems. Avoid probing beyond designated OBD/diagnostic ports. Follow high-voltage safety protocols.</p></div>`:''}<div><h4 class="font-semibold text-slate-900 mb-2">Installation Notes</h4><ul class="text-sm text-slate-700 space-y-1">${t.installNotes.map(n=>`<li class="flex"><span class="mr-2">•</span><span>${n}</span></li>`).join('')}</ul></div></div>`}).join('')}
+
+        renderMakeTable();
+    </script>
+</body>
+</html>
